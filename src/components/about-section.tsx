@@ -1,111 +1,113 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { Briefcase, Heart, Youtube, Circle, CheckCircle2 } from 'lucide-react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { GradientMesh } from '@/components/gradient-mesh';
+import { Briefcase, Dumbbell, GraduationCap, ChevronDown } from 'lucide-react';
+import { experienceData, type ExperienceItem } from '@/data/experience';
+import { useMultiScrollAnimation } from '@/hooks/use-scroll-animation';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import basketball1 from '../images/basketball1.jpg';
-import basketball2 from '../images/basketball2.jpg';
-import football1 from '../images/football1.jpg';
-import football2 from '../images/football2.jpg';
+import basketball1 from '@/images/basketball1.jpg';
+import basketball2 from '@/images/basketball2.jpg';
+import football1 from '@/images/football1.jpg';
+import football2 from '@/images/football2.jpg';
 
-const experienceData = [
-  {
-    year: '2025 - Present',
-    title: 'ATEZ',
-    description:
-      'Automating Cross-Border Trade, Intelligently Blockchain-Ready AI-Powered, End to end Customs & Transit Solutions. Revolutionizing cross-border trade with intelligent solutions for customs compliance, cross-border movement of goods, and autonomous data engineering, powered by Artificial Intelligence, Machine Learning, and Business Intelligence.',
-  },
-  {
-    year: '2024',
-    title: 'PulpoAR',
-    description:
-      'Contributed to the development of Virtual Try-On Technology for makeup and skincare products, utilizing AR & AI for online/offline stores and the Metaverse. Developed web pages for the Data Studio app using TypeScript and React, enhancing user interface and experience for multi-brand AR product libraries. Worked on flexible pricing models and partner services, ensuring achievable and affordable solutions for clients.',
-  },
-  {
-    year: '2023',
-    title: 'INOV8',
-    description:
-      'Worked collaboratively within a Scrum framework to develop both frontend and backend code for a startup specializing in selling 3D printed products online. Collaborated with Sabanci University students and graduates on the project.',
-  },
-  {
-    year: '2022',
-    title: 'Encom Networks',
-    description: 'Specialized in developing cutting-edge embedded software for M2M gateways and devices, adhering to ETSI M2M standards. Focused on innovative solutions for seamlessly connecting small M2M area networks into a decentralized cloud-based M2M network. Leveraged Linux OS and tools, optimized for resource-limited platforms like ARM and MIPS architectures.'
-  }
-];
+/* Custom sport SVG icons */
+const BasketballIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M2 12h20" />
+    <path d="M12 2v20" />
+    <path d="M4.93 4.93c4.08 2.64 4.08 11.5 0 14.14" />
+    <path d="M19.07 4.93c-4.08 2.64-4.08 11.5 0 14.14" />
+  </svg>
+);
 
+const FootballIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-45 12 12)" />
+    <path d="M7.5 7.5 16.5 16.5" />
+    <path d="M9 6.5 7.5 7.5 6.5 9" />
+    <path d="M15 17.5l1.5-1 1-1.5" />
+    <path d="M10 8l-1.5 1.5" />
+    <path d="M14 16l1.5-1.5" />
+    <path d="M12 10l-2 2" />
+    <path d="M14 12l-2 2" />
+  </svg>
+);
 
-const TimelineItem = ({ item, isVisible, open, onClick }: { item: typeof experienceData[0], isVisible: boolean, open: boolean, onClick: () => void }) => {
+const ExperienceCard = ({ item, isVisible, index }: { item: ExperienceItem; isVisible: boolean; index: number }) => {
+  const isFirst = index === 0;
+  const [open, setOpen] = useState(isFirst);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | undefined>(isFirst ? undefined : 0);
+
+  useLayoutEffect(() => {
+    if (contentRef.current) {
+      setHeight(open ? contentRef.current.scrollHeight : 0);
+    }
+  }, [open]);
+
   return (
-    <div className={`flex items-start gap-6 transition-all duration-1000 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-      <div className={`flex flex-col items-center mr-4 relative ${open ? 'justify-start' : 'justify-center'} transition-all duration-300`} style={{ minWidth: '32px', height: '100%' }}>
-        {/* Top vertical line, filled green if open, height changes */}
-        <div className={`w-0.5 ${open ? 'h-8' : 'h-1/2'} ${open ? 'bg-primary' : 'bg-primary/30'} transition-all duration-300`}></div>
-        {/* Icon, position changes, line through center */}
-        <div className="relative flex items-center justify-center transition-all duration-300" style={{ height: 24, width: 24 }}>
-          <span className="absolute left-1/2 top-0 bottom-0 w-0.5 -translate-x-1/2 bg-transparent" style={{ zIndex: 1 }}></span>
-          {open ? (
-            <CheckCircle2 className="w-6 h-6 text-primary bg-background rounded-full ring-4 ring-primary/20 shrink-0" style={{ zIndex: 2 }} />
-          ) : (
-            <Circle className="w-6 h-6 text-primary bg-background rounded-full ring-4 ring-primary/20 shrink-0" style={{ zIndex: 2 }} />
-          )}
-        </div>
-        {/* Bottom vertical line, height changes */}
-        <div className={`w-0.5 ${open ? 'flex-grow' : 'h-1/2'} bg-primary/30 transition-all duration-300`}></div>
+    <div className={`relative pl-8 pb-10 last:pb-0 transition-all duration-700 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+      {/* Timeline line */}
+      <div className="absolute left-[11px] top-2 bottom-0 w-0.5 bg-primary/20" />
+      {/* Timeline dot */}
+      <div className={`absolute left-0 top-1.5 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-500 ${open ? 'border-primary bg-primary shadow-[0_0_10px_hsl(142_71%_45%/0.5)]' : 'border-primary/40 bg-background'} ${isVisible ? 'scale-100' : 'scale-0'}`}>
+        <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${open ? 'bg-background animate-pulse' : 'bg-primary/40'}`} />
       </div>
-      <div className="pb-12">
-        <button type="button" onClick={onClick} className={`w-full text-left bg-card text-card-foreground rounded-lg shadow-lg p-6 -mt-2 transition-all duration-300 ease-in-out border-2 border-transparent hover:border-primary hover:scale-[1.10] hover:-translate-y-2 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-primary/50`}>
-            <p className="text-primary font-bold mb-1">{item.year}</p>
-            <h3 className="font-headline text-2xl font-bold mb-2">{item.title}</h3>
-            {open && <p className="text-muted-foreground">{item.description}</p>}
+      {/* Card */}
+      <div
+        className={`bg-card rounded-xl border transition-all duration-300 ${open ? 'border-primary/40 shadow-lg' : 'border-border/50 hover:border-primary/30 hover:shadow-md'}`}
+      >
+        {/* Clickable header */}
+        <button
+          onClick={() => setOpen(prev => !prev)}
+          aria-expanded={open}
+          className="w-full text-left p-5 flex items-center justify-between gap-3 cursor-pointer group"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className={`shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full transition-colors duration-300 ${open ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>
+              {item.year}
+            </span>
+            <h4 className="font-headline text-xl font-bold text-foreground truncate group-hover:text-primary transition-colors">
+              {item.title}
+            </h4>
+          </div>
+          <ChevronDown className={`shrink-0 h-5 w-5 text-muted-foreground transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
         </button>
+        {/* Expandable content */}
+        <div
+          className="overflow-hidden transition-all duration-400 ease-in-out"
+          style={{ maxHeight: height !== undefined ? `${height}px` : 'none' }}
+        >
+          <div ref={contentRef} className="px-5 pb-5">
+            <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
 export function AboutSection() {
-    const [visibleItems, setVisibleItems] = useState<Record<string, boolean>>({});
-    const [openIndex, setOpenIndex] = useState<number | null>(null);
-    const sectionRef = useRef<HTMLDivElement | null>(null);
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        const id = entry.target.getAttribute('data-id');
-                        if (id) {
-                            setVisibleItems(prev => ({ ...prev, [id]: true }));
-                            observer.unobserve(entry.target);
-                        }
-                    }
-                });
-            },
-            { threshold: 0.1 }
-        );
-
-        const elements = sectionRef.current?.querySelectorAll('[data-id]');
-        elements?.forEach((el) => {
-            if (el) observer.observe(el);
-        });
-
-        return () => {
-            elements?.forEach((el) => {
-                if (el) observer.unobserve(el);
-            });
-        };
-    }, []);
+    const { containerRef: sectionRef, visibleItems } = useMultiScrollAnimation();
 
   return (
-    <section id="about" ref={sectionRef} className="w-full py-12 md:py-24 lg:py-32 bg-[#0a0a0a]">
-      <div className="container mx-auto px-4 md:px-6">
+    <section id="about" ref={sectionRef} className="w-full py-12 md:py-24 lg:py-32 bg-background/80 backdrop-blur-sm relative overflow-hidden dot-grid">
+      <GradientMesh variant="default" />
+      <div className="container mx-auto px-4 md:px-6 relative z-10">
         <div className="text-center mb-16">
-          <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-primary-foreground">
+          <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl heading-gradient">
             About Me
           </h2>
+        </div>
+
+        {/* Professional Summary */}
+        <div data-id="about-summary" className={`max-w-3xl mx-auto mb-16 transition-all duration-1000 ease-out ${visibleItems['about-summary'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <blockquote className="relative border-l-4 border-primary/60 pl-6 py-2 italic text-muted-foreground text-lg md:text-xl leading-relaxed">
+            <span className="absolute -left-3 -top-2 text-4xl text-primary/30 font-serif select-none">&ldquo;</span>
+            I&apos;m an AI developer with a passion for building intelligent systems that bridge machine learning, cybersecurity, and full-stack development. With a foundation from Sabancı University and hands-on experience across startups and enterprise products, I approach every project with a focus on clean architecture and measurable impact.
+          </blockquote>
         </div>
         
         <div className="max-w-3xl mx-auto">
@@ -116,52 +118,78 @@ export function AboutSection() {
             <div className="relative">
                  {experienceData.map((item, index) => (
                     <div key={index} data-id={`timeline-${index}`}>
-                        <TimelineItem 
-                          item={item} 
-                          isVisible={!!visibleItems[`timeline-${index}`]} 
-                          open={openIndex === index}
-                          onClick={() => setOpenIndex(openIndex === index ? null : index)}
+                        <ExperienceCard
+                          item={item}
+                          isVisible={!!visibleItems[`timeline-${index}`]}
+                          index={index}
                         />
                     </div>
                 ))}
             </div>
         </div>
 
-        <h3 data-id="hobbies-header" className={`flex items-center gap-4 font-headline text-2xl font-bold tracking-tighter sm:text-3xl md:text-4xl mb-12 transition-all duration-1000 ease-out ${visibleItems['hobbies-header'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <Heart className="w-8 h-8 text-primary" />
-            Hobbies & Interests
-        </h3>
-
-        {/* Basketball Section */}
-        <div data-id="hobby-basketball" className={`mb-16 transition-all duration-1000 ease-out ${visibleItems['hobby-basketball'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <div className="bg-card rounded-lg shadow-lg p-8">
-                <h4 className="font-headline text-3xl font-bold mb-4">Basketball</h4>
-                <p className="text-muted-foreground mb-6">I've been playing basketball since I was 6 years old, representing various teams in Izmir including Pınar Karşıyaka, 9 Eylül, and Mavişehir Sports Club. This early start helped me develop discipline, teamwork, and a competitive spirit that I carry into all aspects of my life.</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Image src={basketball1} alt="Basketball image 1" width={600} height={400} className="rounded-md object-cover" />
-                    <Image src={basketball2} alt="Basketball image 2" width={600} height={400} className="rounded-md object-cover" />
-                </div>
-            </div>
+        {/* Education */}
+        <div className="max-w-3xl mx-auto mt-16">
+          <h3 data-id="education-header" className={`flex items-center gap-4 font-headline text-2xl font-bold tracking-tighter sm:text-3xl md:text-4xl mb-8 transition-all duration-1000 ease-out ${visibleItems['education-header'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            <GraduationCap className="w-8 h-8 text-primary" />
+            Education
+          </h3>
+          <div data-id="education-item" className={`bg-card text-card-foreground rounded-lg shadow-lg p-6 border-2 border-border/40 card-hover ${visibleItems['education-item'] ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-95'}`}>
+            <p className="text-primary font-bold mb-1">2019 - 2024</p>
+            <h4 className="font-headline text-2xl font-bold mb-2">Sabancı University</h4>
+            <p className="text-muted-foreground">B.Sc. Computer Science &amp; Engineering</p>
+          </div>
+          <div data-id="education-item-2" className={`bg-card text-card-foreground rounded-lg shadow-lg p-6 border-2 border-border/40 card-hover mt-4 ${visibleItems['education-item-2'] ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-95'}`}>
+            <p className="text-primary font-bold mb-1">2014 - 2018</p>
+            <h4 className="font-headline text-2xl font-bold mb-2">Çakabey Science School</h4>
+            <p className="text-muted-foreground">High School</p>
+          </div>
         </div>
 
-        {/* American Football Section */}
-        <div data-id="hobby-football" className={`transition-all duration-1000 ease-out ${visibleItems['hobby-football'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <div className="bg-card rounded-lg shadow-lg p-8">
-                <h4 className="font-headline text-3xl font-bold mb-2">American Football</h4>
-                <p className="text-destructive font-mono text-lg md:text-xl font-bold mb-4 transition-all duration-300 hover:translate-x-2 hover:text-primary cursor-pointer select-none">#cantguardmac13</p>
-                <p className="text-muted-foreground mb-6">During my time at Sabancı University, I played American Football as a Wide Receiver and Cornerback, wearing the jersey number 13. I was part of the Sabancı Seahawks team, contributing to both offense and defense positions. For one year, I served as the defensive coach for the girls' flag football team, helping develop their skills and strategies.</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                     <Image src={football1} alt="American Football image 1" width={600} height={400} className="rounded-md object-cover" />
-                    <Image src={football2} alt="American Football image 2" width={600} height={400} className="rounded-md object-cover" />
+        {/* Beyond Code — Condensed Interests */}
+        <div className="max-w-3xl mx-auto mt-16">
+          <h3 data-id="interests-header" className={`flex items-center gap-4 font-headline text-2xl font-bold tracking-tighter sm:text-3xl md:text-4xl mb-8 transition-all duration-1000 ease-out ${visibleItems['interests-header'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            <Dumbbell className="w-8 h-8 text-primary" />
+            Beyond Code
+          </h3>
+          <div data-id="interests-content" className={`grid grid-cols-1 sm:grid-cols-2 gap-4 transition-all duration-1000 ease-out ${visibleItems['interests-content'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            <div className="bg-card rounded-lg p-5 flex flex-col gap-3 border border-border/40 hover:border-primary/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <div className="flex items-start gap-4">
+                <BasketballIcon className="w-6 h-6 text-primary shrink-0 mt-1" />
+                <div>
+                  <h4 className="font-bold text-foreground mb-1">Basketball</h4>
+                  <p className="text-sm text-muted-foreground">Competed for teams in Izmir including Pınar Karşıyaka since age 6. Developed discipline and competitive drive.</p>
                 </div>
-
-                 <Button asChild variant="destructive">
-                    <Link href="https://www.youtube.com/watch?v=VQxN4uxEV3k" target="_blank" rel="noopener noreferrer">
-                        <Youtube className="mr-2 h-5 w-5" />
-                        Watch My Football Highlights
-                    </Link>
-                </Button>
+              </div>
+              <div className="flex gap-3 mt-1">
+                <Image src={basketball1} alt="Basketball" width={200} height={140} loading="lazy" placeholder="blur" className="rounded-md object-cover flex-1 min-w-0 h-[140px] hover:scale-105 transition-transform duration-300" />
+                <Image src={basketball2} alt="Basketball" width={200} height={140} loading="lazy" placeholder="blur" className="rounded-md object-cover object-top flex-1 min-w-0 h-[140px] hover:scale-105 transition-transform duration-300" />
+              </div>
             </div>
+            <div className="bg-card rounded-lg p-5 flex flex-col gap-3 border border-border/40 hover:border-primary/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <div className="flex items-start gap-4">
+                <FootballIcon className="w-6 h-6 text-primary shrink-0 mt-1" />
+                <div>
+                  <h4 className="font-bold text-foreground mb-1">American Football</h4>
+                  <p className="text-sm text-muted-foreground">Wide Receiver &amp; Cornerback for Sabancı Seahawks. Served as defensive coach for the women&apos;s flag football team.</p>
+                </div>
+              </div>
+              <div className="flex gap-3 mt-1">
+                <Image src={football1} alt="American Football" width={200} height={140} loading="lazy" placeholder="blur" className="rounded-md object-cover flex-1 min-w-0 h-[140px] hover:scale-105 transition-transform duration-300" />
+                <Image src={football2} alt="American Football" width={200} height={140} loading="lazy" placeholder="blur" className="rounded-md object-cover flex-1 min-w-0 h-[140px] hover:scale-105 transition-transform duration-300" />
+              </div>
+              <a
+                href="https://www.youtube.com/watch?v=VQxN4uxEV3k"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-2.5 bg-primary/90 hover:bg-primary text-primary-foreground font-medium text-sm px-5 py-2.5 rounded-lg btn-interaction transition-all duration-300 w-fit"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 shrink-0"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.4-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.5 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+                Watch My Football Highlights
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 shrink-0 ml-1"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
 
       </div>

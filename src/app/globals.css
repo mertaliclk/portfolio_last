@@ -4,28 +4,40 @@
 
 body {
   font-family: var(--font-body), sans-serif;
+  /* Smooth theme transitions */
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Page entrance animation */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+main {
+  animation: page-enter 0.4s ease-out;
 }
 
 @layer base {
   :root {
-    --background: 240 10% 3.6%;
-    --foreground: 210 40% 98%;
-    --card: 240 10% 6%;
-    --card-foreground: 210 40% 98%;
-    --popover: 240 10% 3.6%;
-    --popover-foreground: 210 40% 98%;
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
     --primary: 142 71% 45%;
-    --primary-foreground: 142 80% 98%;
-    --secondary: 240 10% 10%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 240 10% 10%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 240 10% 15%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 10% 12%;
-    --input: 240 10% 12%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
     --ring: 142 71% 45%;
     --radius: 0.5rem;
   }
@@ -60,11 +72,26 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+  /* Smooth theme color transitions on common elements */
+  .dark, :root {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
 }
 
+/* ── Heading gradient shimmer ── */
+.heading-gradient {
+  background: linear-gradient(90deg, hsl(var(--foreground)) 0%, hsl(var(--primary)) 45%, hsl(var(--foreground)) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 6s ease-in-out infinite;
+}
+
+/* ── Nav underline — smooth slide-in from left ── */
 .link-underline {
     position: relative;
-    padding: 0;
+    padding-bottom: 4px;
     display: inline-block;
 }
 
@@ -72,86 +99,111 @@ body {
     content: '';
     position: absolute;
     left: 0;
-    top: 50%;
+    bottom: 0;
     width: 100%;
-    height: 0.6em;
-    background: linear-gradient(0deg, transparent 30%, hsl(var(--primary)) 30%, hsl(var(--primary)) 70%, transparent 70%);
-    z-index: 0;
-    transform: scaleX(0) translateY(-50%);
-    transform-origin: center;
-    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
-    border-radius: 0.2em;
+    height: 2px;
+    background: hsl(var(--primary));
+    border-radius: 2px;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: none;
 }
 
-.link-underline.active::after {
-    transform: scaleX(1) translateY(-50%);
+.link-underline:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
 }
 
-.link-underline, .link-underline * {
-    position: relative;
-    z-index: 1;
+.link-underline.active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* ── Section divider — gradient line ── */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, hsl(var(--primary) / 0.4) 50%, transparent 100%);
+}
+
+/* ── Dot grid background overlay ── */
+.dot-grid {
+  background-image: radial-gradient(circle, hsl(var(--primary) / 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dark .dot-grid {
+  background-image: radial-gradient(circle, hsl(var(--primary) / 0.04) 1px, transparent 1px);
+}
+
+/* ── Glow breathe — subtle primary CTA shimmer ── */
+@keyframes glow-breathe {
+  0%, 100% { box-shadow: 0 0 8px hsl(var(--primary) / 0.25), 0 0 24px hsl(var(--primary) / 0.1); }
+  50% { box-shadow: 0 0 16px hsl(var(--primary) / 0.4), 0 0 40px hsl(var(--primary) / 0.15); }
+}
+.animate-glow-breathe {
+  animation: glow-breathe 3s ease-in-out infinite;
+}
+
+/* ── Neon glow on hover (only on hover-capable devices) ── */
+.hover-glow {
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+@media (hover: hover) {
+  .hover-glow:hover {
+    box-shadow: 0 0 25px hsl(var(--primary) / 0.2), 0 0 50px hsl(var(--primary) / 0.05);
+  }
+}
+
+/* ── Input focus glow ── */
+input:focus, textarea:focus {
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.15), 0 0 15px hsl(var(--primary) / 0.08);
+  border-color: hsl(var(--primary) / 0.5);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 @layer utilities {
+  /* Unified button micro-interaction */
   .btn-interaction {
-    @apply transition-transform duration-200 ease-in-out;
+    @apply transition-all duration-200 ease-in-out;
   }
   .btn-interaction:hover {
-    @apply -translate-y-0.5;
+    @apply -translate-y-0.5 shadow-[0_4px_12px_hsl(var(--primary)/0.2)];
   }
   .btn-interaction:active {
-    @apply translate-y-0;
+    @apply translate-y-0 shadow-none;
+  }
+
+  /* Unified card hover — use on any interactive card */
+  .card-hover {
+    @apply transition-all duration-300 ease-out shadow-[0_2px_8px_hsl(var(--foreground)/0.06)];
+  }
+  .card-hover:hover {
+    @apply -translate-y-1.5 shadow-xl shadow-primary/10 border-primary/30;
   }
 }
 
-.interactive-message {
-  display: inline-block;
-  font-size: 1.5rem;
-  color: #fff;
-  text-shadow: 0 0 10px rgb(254, 4, 4), 0 0 20px rgb(254, 4, 4);
-  transition: transform 0.3s ease, text-shadow 0.3s ease;
-  cursor: pointer;
-  font-family: 'UnifrakturMaguntia', 'Creepster', cursive, var(--font-headline), sans-serif;
-}
-
-.interactive-message:hover {
-  transform: translateY(-4px);
-  text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000;
-}
-
-.mysterious-message {
-  font-family: 'UnifrakturMaguntia', 'Creepster', cursive, var(--font-headline), sans-serif;
-  letter-spacing: 0.03em;
-  background: hsla(var(--primary), 0.18);
-  border-radius: 0.5rem;
-  box-shadow: 0 0 32px 8px hsla(var(--primary), 0.35);
-  padding: 0.25em 0.75em;
-  transition: background 0.3s, box-shadow 0.3s, font-size 0.3s, text-shadow 0.3s;
-}
-
-.mysterious-message:hover {
-  background: transparent;
-  box-shadow: 0 0 32px 8px hsla(var(--primary), 0.5);
-  text-shadow: 0 0 20px hsl(var(--primary)), 0 0 40px hsl(var(--primary));
-}
-
-@media (min-width: 768px) {
-  .mysterious-message:hover {
-    font-size: 1.6em; /* reduced from 1.8em to avoid pushing emojis down */
+/* ── Blog card 3D tilt on hover ── */
+@media (hover: hover) {
+  .blog-card-tilt {
+    perspective: 800px;
+    transform-style: preserve-3d;
+  }
+  .blog-card-tilt > * {
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .blog-card-tilt:hover > * {
+    transform: rotateX(-1deg) rotateY(2deg) translateY(-4px);
+    box-shadow: 0 12px 40px hsl(var(--primary) / 0.1), 0 0 0 1px hsl(var(--primary) / 0.2);
   }
 }
 
-.jump-letter {
-  display: inline-block;
-  transition: transform 0.2s cubic-bezier(0.4,1.5,0.5,1), color 0.2s, text-shadow 0.2s;
-  cursor: pointer;
-  color: hsl(var(--primary));
-  text-shadow: 0 0 10px hsl(var(--primary)), 0 0 20px hsl(var(--primary));
+/* Accessibility: respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
-.jump-letter:hover {
-  transform: translateY(-0.35em) scale(1.25);
-  color: #ff0000;
-  text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
-  z-index: 2;
-}
+

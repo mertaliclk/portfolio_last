@@ -1,93 +1,27 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from '@/components/ui/badge';
 import { Code, Terminal } from 'lucide-react';
+import { skillCategories } from '@/data/skills';
+import { useScrollAnimation } from '@/hooks/use-scroll-animation';
+import { GradientMesh } from '@/components/gradient-mesh';
+import { StatsCounter } from '@/components/stats-counter';
 
-const skillsData = {
-    languages: ["Python", "C", "C++", "JavaScript", "TypeScript", "Swift", "SQL", "MATLAB", "Bash (Shell Scripting)", "Assembly", "Scheme", "Prolog", "Verilog"],
-    frameworks: [
-        "React", 
-        "Next.js", 
-        "Node.js", 
-        "Vue.js",
-        "Flutter", 
-        "Tailwind CSS", 
-        "Redux / Zustand", 
-        "Vite", 
-        "Chakra UI / MUI", 
-        "TensorFlow / PyTorch", 
-        "scikit-learn", 
-        "Pandas", 
-        "NumPy", 
-        "Matplotlib",
-        "Seaborn",
-        "OpenCV", 
-        "LangChain / LlamaIndex"
-    ],
-    tools: [
-        "Git",
-        "Firebase",
-        "PostgreSQL / MongoDB",
-        "Vercel",
-        "Nginx",
-        "Kali Linux", 
-        "Wireshark",
-        "Figma",
-        "Postman", 
-    ],
+const iconMap = {
+  code: <Code className="w-6 h-6 mr-3 text-primary" />,
+  terminal: <Terminal className="w-6 h-6 mr-3 text-primary" />,
 };
 
-const skillCategories = [
-    {
-        title: "Languages",
-        icon: <Code className="w-6 h-6 mr-3 text-primary" />,
-        skills: skillsData.languages,
-    },
-    {
-        title: "Frameworks & Libraries",
-        icon: <Code className="w-6 h-6 mr-3 text-primary" />,
-        skills: skillsData.frameworks,
-    },
-    {
-        title: "Tools & Platforms",
-        icon: <Terminal className="w-6 h-6 mr-3 text-primary" />,
-        skills: skillsData.tools,
-    },
-];
-
 export function SkillsSection() {
-    const [isVisible, setIsVisible] = useState(false);
-    const sectionRef = useRef<HTMLDivElement | null>(null);
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting) {
-                    setIsVisible(true);
-                    observer.unobserve(entries[0].target);
-                }
-            },
-            { threshold: 0.1 }
-        );
-
-        if (sectionRef.current) {
-            observer.observe(sectionRef.current);
-        }
-
-        return () => {
-            if (sectionRef.current) {
-                // eslint-disable-next-line react-hooks/exhaustive-deps
-                observer.unobserve(sectionRef.current);
-            }
-        };
-    }, []);
+    const { ref: sectionRef, isVisible } = useScrollAnimation();
 
     return (
-        <section id="skills" ref={sectionRef} className="w-full py-12 md:py-24 lg:py-32 bg-[#1a1a1a]">
-            <div className="container mx-auto px-4 md:px-6">
+        <section id="skills" ref={sectionRef} className="w-full py-12 md:py-24 lg:py-32 bg-secondary/80 backdrop-blur-sm relative overflow-hidden dot-grid">
+            <GradientMesh variant="alt" />
+            <div className="container mx-auto px-4 md:px-6 relative z-10">
                 <div className={`text-center mb-16 transition-all duration-1000 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-                    <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-primary-foreground">
+                    <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl heading-gradient">
                         Skills & Expertise
                     </h2>
                     <p className="max-w-[900px] mx-auto text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed mt-4">
@@ -97,17 +31,24 @@ export function SkillsSection() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {skillCategories.map((category, index) => (
                          <div key={index} className={`transition-all duration-500 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`} style={{ transitionDelay: `${index * 150}ms`}}>
-                             <Card className="bg-card border-2 border-transparent h-full transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-primary/20 hover:-translate-y-2">
+                             <Card className="bg-card border-2 border-border/40 h-full card-hover">
                                  <CardHeader>
                                      <CardTitle className="flex items-center">
-                                         {category.icon}
+                                         {iconMap[category.iconType]}
                                          {category.title}
                                      </CardTitle>
                                  </CardHeader>
                                  <CardContent>
                                      <div className="flex flex-wrap gap-2">
-                                         {category.skills.map((skill) => (
-                                             <Badge key={skill} variant="secondary" className="text-sm py-1 px-3">{skill}</Badge>
+                                         {category.skills.map((skill, skillIndex) => (
+                                             <Badge
+                                               key={skill}
+                                               variant="secondary"
+                                               className={`text-sm py-1 px-3 transition-all duration-500 ease-out hover:bg-primary hover:text-primary-foreground hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--primary)/0.4)] cursor-default ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+                                               style={{ transitionDelay: isVisible ? `${index * 150 + skillIndex * 50}ms` : '0ms' }}
+                                             >
+                                               {skill}
+                                             </Badge>
                                          ))}
                                      </div>
                                  </CardContent>
@@ -115,6 +56,7 @@ export function SkillsSection() {
                          </div>
                     ))}
                 </div>
+                <StatsCounter />
             </div>
         </section>
     )

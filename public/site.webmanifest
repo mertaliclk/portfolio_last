@@ -1,0 +1,26 @@
+{
+  "name": "Mert Ali Çelik | AI Developer Portfolio",
+  "short_name": "MAC Portfolio",
+  "description": "AI Developer building intelligent systems at the intersection of machine learning, security, and full-stack development.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#22c55e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

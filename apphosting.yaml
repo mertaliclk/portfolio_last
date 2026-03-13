@@ -5,3 +5,9 @@ runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
   maxInstances: 1
+
+env:
+  - variable: NEXT_PUBLIC_GA_ID
+    value: G-70J4ZKJMN4
+  - variable: NEXT_PUBLIC_WEB3FORMS_KEY
+    value: 4d079d45-ae9e-46a9-807b-dc5a4758b608
