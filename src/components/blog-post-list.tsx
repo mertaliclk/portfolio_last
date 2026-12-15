@@ -29,7 +29,7 @@ export function BlogPostList() {
       posts = posts.filter((p) => p.tags.includes(selectedTag));
     }
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
+      const q = searchQuery.trim().toLowerCase();
       posts = posts.filter(
         (p) =>
           p.title.toLowerCase().includes(q) ||
@@ -47,10 +47,11 @@ export function BlogPostList() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
+            aria-label="Search posts"
             placeholder="Search posts..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-10"
+            className="pl-10 pr-10 h-12 rounded-lg border-foreground bg-card text-base"
           />
           {searchQuery && (
             <button
@@ -64,6 +65,7 @@ export function BlogPostList() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button
+            aria-pressed={selectedTag === null}
             onClick={() => setSelectedTag(null)}
             className={`px-3 py-1 rounded-full text-xs font-medium border transition-all duration-200 ${
               !selectedTag
@@ -76,6 +78,7 @@ export function BlogPostList() {
           {allTags.map((tag) => (
             <button
               key={tag}
+              aria-pressed={selectedTag === tag}
               onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
               className={`px-3 py-1 rounded-full text-xs font-medium border transition-all duration-200 ${
                 selectedTag === tag
@@ -103,7 +106,7 @@ export function BlogPostList() {
       ) : (
         <div className="space-y-6">
           {filteredPosts.map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}`} className="block group blog-card-tilt">
+            <Link key={post.slug} href={`/blog/${post.slug}`} className="block group blog-card" prefetch={false}>
               <Card className="transition-all duration-300 group-hover:shadow-lg group-hover:border-primary/30">
                 <CardHeader>
                   <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mb-2">
@@ -111,6 +114,7 @@ export function BlogPostList() {
                       <Calendar className="h-3.5 w-3.5" />
                       <time dateTime={post.date}>
                         {new Date(post.date).toLocaleDateString('en-US', {
+                          timeZone: 'UTC',
                           year: 'numeric',
                           month: 'long',
                           day: 'numeric',
@@ -122,7 +126,7 @@ export function BlogPostList() {
                       {post.readTime}
                     </span>
                   </div>
-                  <CardTitle className="text-xl md:text-2xl group-hover:text-primary transition-colors">
+                  <CardTitle className="font-headline font-bold text-xl md:text-3xl group-hover:text-primary transition-colors">
                     {post.title}
                   </CardTitle>
                 </CardHeader>

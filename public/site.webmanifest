@@ -4,8 +4,8 @@
   "description": "AI Developer building intelligent systems at the intersection of machine learning, security, and full-stack development.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#22c55e",
+  "background_color": "#fffcf5",
+  "theme_color": "#ff903f",
   "icons": [
     {
       "src": "/favicon.svg",

@@ -16,8 +16,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['var(--font-roboto)', 'sans-serif'],
-        headline: ['var(--font-lora)', 'serif'],
+        body: ['var(--font-body)', 'sans-serif'],
+        headline: ['var(--font-title)', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {

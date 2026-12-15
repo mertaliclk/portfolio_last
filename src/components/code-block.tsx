@@ -37,7 +37,7 @@ export async function CodeBlock({ code, language }: CodeBlockProps) {
       )}
       <div
         className="rounded-lg overflow-x-auto border [&_pre]:p-4 [&_pre]:text-sm [&_pre]:leading-relaxed [&_code]:font-mono
-          [&_.shiki]:!bg-muted dark:[&_.shiki.github-light]:hidden [&_.shiki.github-dark]:hidden dark:[&_.shiki.github-dark]:block"
+          [&_.shiki]:!bg-muted dark:[&_.shiki_span]:!text-[var(--shiki-dark)]"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </div>

@@ -1,147 +1,43 @@
-# Mert Ali Çelik | Portfolio
+# Mert Ali Çelik · Portfolio
 
-Welcome to my personal portfolio website! This is a modern, responsive, and feature-rich portfolio built with Next.js, React, TypeScript, and Tailwind CSS.
+[Website](https://mertaliclk.com.tr) · [GitHub](https://github.com/mertaliclk) · [LinkedIn](https://www.linkedin.com/in/mertaliclk/)
 
-## 🚀 Features
+A personal portfolio set on the Bosphorus. Switch between day and night, browse the project archive and technical blog, or follow the cat to the playground.
 
-- **Responsive Design**: Optimized for all device sizes
-- **Interactive Elements**: Hover effects, animations, and particle backgrounds
-- **Project Showcase**: Display of various projects with filtering capabilities
-- **Skills Section**: Comprehensive overview of technical skills
-- **Contact Form**: Easy way for visitors to get in touch
-- **Modern UI**: Clean, professional design with smooth animations
+![Mert Ali Çelik overlooking the Bosphorus](public/og-image.jpg)
 
-## 🛠️ Tech Stack
+## Run locally
 
-- **Frontend**: Next.js 15, React 18, TypeScript
-- **Styling**: Tailwind CSS, CSS Modules
-- **UI Components**: Radix UI components
-- **Animations**: Framer Motion, CSS animations
-- **Icons**: Lucide React
-- **Deployment**: GitHub Pages
+Use Node.js 20 or 22 and npm.
 
-## 📁 Project Structure
-
-```
-src/
-├── app/                 # Next.js app directory
-├── components/          # Reusable UI components
-│   ├── ui/             # Base UI components
-│   ├── header.tsx      # Navigation header
-│   ├── hero-section.tsx # Hero section with profile
-│   ├── about-section.tsx # About and experience
-│   ├── skills-section.tsx # Skills showcase
-│   ├── projects-section.tsx # Projects display
-│   └── contact-section.tsx # Contact form
-├── images/             # Static images
-├── lib/                # Utility functions
-└── hooks/              # Custom React hooks
-```
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+ 
-- npm or yarn
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/portfolio_last.git
-cd portfolio_last
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Run the development server:
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-4. Open [http://localhost:9002](http://localhost:9002) in your browser.
+Open [localhost:9002](http://localhost:9002). The optional build variables are documented in [.env.example](.env.example). Without a Web3Forms key the contact form opens a draft in the visitor’s email application. Analytics are inactive unless a measurement ID is supplied.
 
-## 🚀 Deployment to GitHub Pages
+## Verify a release
 
-This project is configured for automatic deployment to GitHub Pages using GitHub Actions.
-
-### Setup Steps:
-
-1. **Push to GitHub**: Push your code to a GitHub repository
-2. **Enable GitHub Pages**: 
-   - Go to your repository Settings
-   - Navigate to Pages section
-   - Select "GitHub Actions" as the source
-3. **Automatic Deployment**: The GitHub Action will automatically build and deploy your site
-
-### Manual Build (if needed):
-
-```bash
+```sh
+npm run lint
+npm run typecheck
 npm run build
+node scripts/check-export.mjs
 ```
 
-The built files will be in the `out/` directory.
+Next.js exports static files to `out/`. The check walks the generated pages and validates local destinations, anchors and assets. To inspect the production build with Python installed, run `python -m http.server 9002 --bind 127.0.0.1 --directory out` and open the same local URL.
 
-## 📝 Customization
+GitHub Actions deploys the export when changes reach `main`. The paths assume the existing root-level custom domain. The site needs no server process on GitHub Pages.
 
-### Personal Information
-- Update personal details in `src/components/hero-section.tsx`
-- Modify experience data in `src/components/about-section.tsx`
-- Update project information in `src/components/projects-section.tsx`
+## Content and interactions
 
-### Styling
-- Modify colors in `tailwind.config.ts`
-- Update global styles in `src/app/globals.css`
-- Customize component styles in individual component files
+- [Homepage](src/app/page.tsx) assembles the sections. Edit the [intro](src/components/hero-section.tsx), [experience](src/data/experience.ts), [skills](src/data/skills.ts), [social links](src/data/social-links.ts) and [résumé](public/resume.pdf) independently.
+- [Project data](src/data/projects.ts) feeds the archive and static case studies. The [featured selection](src/components/projects-section.tsx) follows the three panels in the [cover sheet](public/art/projects.webp), from top to bottom.
+- [Posts](src/data/blog-posts.ts) populate the blog and article pages. Run `node scripts/generate-rss.mjs` after changing the feed content.
+- [Playground](src/components/demos-section.tsx) loads experiments when opened. In [Bosphorus Dash](src/components/bosphorus-dash.tsx), tap or press Space to jump and press Escape to pause. The best score and theme stay in the browser.
+- [Theme styles](src/app/globals.css) and [breakpoints](src/app/responsive.css) control the layout. The [music](src/components/soundtrack.tsx) is synthesized locally on request and stops when the tab is hidden.
 
-### Images
-- Replace profile image in `src/images/profile.jpg`
-- Update project images in `src/images/`
-- Add new images as needed
+## License
 
-## 🔧 Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run export` - Export static files
-- `npm run lint` - Run ESLint
-- `npm run typecheck` - Run TypeScript compiler
-
-## 📱 Responsive Design
-
-The portfolio is fully responsive and optimized for:
-- Mobile devices (320px+)
-- Tablets (768px+)
-- Desktop (1024px+)
-- Large screens (1440px+)
-
-## 🎨 Design Features
-
-- **Dark Theme**: Modern dark color scheme
-- **Smooth Animations**: CSS transitions and hover effects
-- **Interactive Elements**: Particle background, hover animations
-- **Typography**: Custom font combinations for headings and body text
-- **Color Scheme**: Consistent primary and accent colors
-
-## 🤝 Contributing
-
-Feel free to submit issues and enhancement requests!
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 📞 Contact
-
-- **GitHub**: [@mertaliclk](https://github.com/mertaliclk)
-- **LinkedIn**: [Mert Ali Çelik](https://www.linkedin.com/in/mertaliclk/)
-- **Instagram**: [@mertaliclk](https://www.instagram.com/mertaliclk/)
-- **YouTube**: [@cantguardmac13](https://www.youtube.com/@cantguardmac13)
-
----
-
-Built with ❤️ using Next.js and Tailwind CSS
+The project retains its original MIT license notice.

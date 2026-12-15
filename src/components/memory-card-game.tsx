@@ -162,7 +162,7 @@ export function MemoryCardGame() {
             <button
               key={d}
               onClick={() => reset(d)}
-              className={`px-3 py-1.5 transition-colors ${
+              className={`px-2 sm:px-3 py-1.5 transition-colors ${
                 difficulty === d
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -178,13 +178,13 @@ export function MemoryCardGame() {
       <div className="flex justify-center">
         <div
           className="grid gap-2"
-          style={{ gridTemplateColumns: `repeat(${config.cols}, 1fr)`, width: 'fit-content' }}
+          style={{ gridTemplateColumns: `repeat(${config.cols}, 1fr)`, width: '100%', maxWidth: config.cols * 72 - 8 }}
         >
           {cards.map(card => (
             <button
               key={card.id}
               onClick={() => handleFlip(card.id)}
-              className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-lg transition-all duration-300 perspective-500 ${
+              className={`relative w-full aspect-square rounded-lg transition-all duration-300 perspective-500 ${
                 card.matched
                   ? 'bg-primary/15 border-2 border-primary/30 scale-95'
                   : card.flipped

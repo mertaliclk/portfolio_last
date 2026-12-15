@@ -1,0 +1,98 @@
+@media (min-width: 2050px) {
+  .scene { width: 2050px; right: 50%; transform: translateX(50%); }
+  .hero { max-width: 2050px; margin-inline: auto; }
+  .intro { padding-bottom: 385px; }
+}
+@media (max-width: 1150px) {
+  .wrap { width: 90%; }
+  .intro { padding-top: 42px; }
+  .top-links { margin-left: 0; }
+}
+@media (max-width: 980px) {
+  :root { --mast: 70px; }
+  .top-social { display: none; }
+  .top-links { gap: 22px; }
+  .top-links a { font-size: 15px; }
+  .intro h1 { font-size: 7.2vw; }
+  .scene { height: auto; aspect-ratio: 1859/846; mask-image: linear-gradient(transparent,black 12%); }
+  .intro .bio { max-width: 46vw; }
+  .project-text h3 { font-size: 21px; }
+  .project-text p { font-size: 15px; }
+  .hero-actions .action { min-height: 46px; padding-inline: 16px; font-size: 15px; }
+  .soundtrack { bottom: 12px; right: 15px; }
+}
+@media (max-width: 800px) {
+  .top-links { display: none; }
+  .menu-toggle { display: grid; margin-left: 10px; }
+  .top-social { display: flex; }
+  .selected-grid { grid-template-columns: 1fr; gap: 26px; }
+  .project-tile { display: grid; grid-template-columns: 40% 1fr; }
+  .project-art { border-bottom: 0; border-right: 2px solid var(--edge); aspect-ratio: auto; background-size: auto 304%; }
+}
+@media (max-width: 700px) {
+  :root { --mast: 65px; }
+  .wrap { width: 88%; }
+  .wordmark { gap: 6px; font-size: 27px; }
+  .wordmark img { width: 34px; }
+  .top-social { display: none; }
+  .utilities .action { margin-left: 5px; padding: 0 12px; min-height: 35px; font-size: 14px; gap: 5px; }
+  .menu-toggle { margin-left: 8px; margin-right: -7px; }
+  .scene { width: 190%; mask-image: linear-gradient(transparent 1%,black 25%); }
+  .intro { padding-block: 40px 68vw; }
+  .intro h1 { font-size: min(12.85vw,78px); margin: .06em 0 .105em -.04em; }
+  .intro .bio { max-width: 26em; font-size: clamp(16px, 3.95vw, 19px); }
+  .role { font-size: clamp(26px,6.5vw,34px); }
+  .hero-actions { gap: 14px; margin-top: 21px; }
+  .hero-actions .action { padding-inline: 15px; gap: 7px; }
+  .soundtrack { font-size: 12px; padding: 7px 9px; left: 12px; right: auto; }
+  .block-section { padding-block: 40px 48px; }
+  .section-heading { gap: 8px; }
+  .section-heading h2 { font-size: clamp(23px, 5.95vw, 36px); }
+  .section-heading .text-link { font-size: 14px; gap: 4px; }
+  .archive-row { grid-template-columns: 1fr auto; gap: 8px; }
+  .archive-row svg { grid-column: 2; grid-row: 1 / 3; }
+  .filters { grid-template-columns: minmax(0,1fr); }
+  .filters select { font-size: 15px; }
+}
+@media (max-width: 570px) {
+  .project-tile { display: flex; }
+  .project-art { border: 0; border-bottom: 2px solid var(--edge); aspect-ratio: 2; background-size: 101% 303%; }
+  .project-text h3 { font-size: 24px; }
+  .project-text { padding: 21px; }
+}
+@media (max-width: 375px) {
+  .hero-actions .action { font-size: 14px; gap: 5px; padding-inline: 11px; }
+  .section-heading .text-link { font-size: 13px; }
+  .section-heading h2 { font-size: 5.7vw; }
+  .utilities .action { padding-inline: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 980px) {
+  .play-layout, .about-grid, .contact-grid { column-gap: 4%; grid-template-columns: 1fr 1fr; }
+  .switches button { font-size: 14px; }
+  .launch-demo { min-height: 51px; font-size: 16px; }
+  .game-caption { padding: 10px 14px; gap: 4px; }
+  .personal p, .timeline p { font-size: 16px; }
+}
+@media (max-width: 800px) {
+  .play-layout, .about-grid, .contact-grid { grid-template-columns: minmax(0,1fr); gap: 34px; }
+  .album { margin: 5px auto 30px; max-width: min(92%, 375px); }
+  .contact-grid p { max-width: 95%; }
+  .game-overlay strong { font-size: clamp(24px, 7.8vw, 46px); }
+  .skills { padding-top: 32px; }
+}
+@media (max-width: 540px) {
+  .game-overlay { inset: 0 0 8%; }
+  .game-overlay span { padding: 5px 9px; font-size: 14px; }
+  .site-footer { flex-wrap: wrap; }
+  .site-footer p { order: 3; width: 100%; margin-top: 10px; }
+  .switches button { font-size: 13px; }
+  .album figcaption { font-size: 17px; }
+}

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   if (!post) return { title: 'Post Not Found' };
 
   return {
-    title: `${post.title} | Mert Ali Celik`,
+    title: `${post.title} | Mert Ali Çelik`,
     description: post.description,
     alternates: {
       canonical: `https://mertaliclk.com.tr/blog/${slug}/`,
@@ -36,13 +36,13 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       type: 'article',
       publishedTime: post.date,
       authors: ['Mert Ali Çelik'],
-      images: ['/og-image.png'],
+      images: ['/og-image.jpg'],
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.description,
-      images: ['/og-image.png'],
+      images: ['/og-image.jpg'],
     },
   };
 }
@@ -119,6 +119,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <Calendar className="h-3.5 w-3.5" />
               <time dateTime={post.date}>
                 {new Date(post.date).toLocaleDateString('en-US', {
+                  timeZone: 'UTC',
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric',
@@ -166,7 +167,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <h2
                     key={index}
                     id={slugify(section.content)}
-                    className="font-headline text-2xl font-bold mt-10 mb-4 text-foreground scroll-mt-20"
+                    className="font-headline text-2xl font-bold mt-10 mb-4 text-foreground scroll-mt-4"
                   >
                     {section.content}
                   </h2>

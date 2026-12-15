@@ -2,36 +2,19 @@
 
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { Button } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) {
-    return (
-      <Button variant="ghost" size="icon" className="h-9 w-9">
-        <span className="sr-only">Toggle theme</span>
-      </Button>
-    );
-  }
-
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="h-9 w-9"
+    <button
+      className="icon-link"
+      type="button"
+      aria-label="Toggle day and night"
+      title="Toggle day and night"
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
     >
-      {resolvedTheme === 'dark' ? (
-        <Sun className="h-5 w-5 transition-all duration-500 hover:rotate-180 hover:scale-125 hover:text-yellow-400" />
-      ) : (
-        <Moon className="h-5 w-5 transition-all duration-500 hover:-rotate-90 hover:scale-125 hover:text-blue-400" />
-      )}
-      <span className="sr-only">Toggle theme</span>
-    </Button>
+      <Moon className="dark:hidden" size={21} />
+      <Sun className="hidden dark:block" size={21} />
+    </button>
   );
 }
