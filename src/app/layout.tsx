@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   description: 'AI Developer building intelligent systems at the intersection of machine learning, security, and full-stack development. Explore projects, skills, and experience.',
   metadataBase: new URL('https://mertaliclk.com.tr'),
   manifest: '/site.webmanifest',
+  // Search Console ownership; keep it, or the property becomes unverified.
+  verification: { google: 'NjeB7AA5RiSlqbkT8748uxVDhItbl8h0YmZ02tvPmIA' },
   authors: [{ name: 'Mert Ali Çelik', url: 'https://mertaliclk.com.tr' }],
   keywords: ['AI Developer', 'Machine Learning', 'Full Stack Developer', 'Cybersecurity', 'Portfolio', 'Mert Ali Çelik', 'Next.js', 'React'],
   icons: {
