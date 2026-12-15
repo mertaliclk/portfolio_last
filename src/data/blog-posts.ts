@@ -9,7 +9,7 @@ export interface BlogPost {
 }
 
 export interface BlogSection {
-  type: 'paragraph' | 'heading' | 'code' | 'list' | 'image' | 'quote' | 'callout';
+  type: 'paragraph' | 'heading' | 'code' | 'list' | 'image' | 'quote' | 'callout' | 'game-link' | 'jump-chart';
   content: string;
   language?: string; // for code blocks
   items?: string[]; // for lists
@@ -18,6 +18,152 @@ export interface BlogSection {
 }
 
 export const blogPosts: BlogPost[] = [
+  {
+    slug: 'how-king-jumps',
+    title: 'How high can a golden retriever jump?',
+    description: 'My dog King runs across the Bosphorus in a tiny browser game. Change the frame rate and see how it changes his jump height.',
+    date: '2026-12-15',
+    readTime: '3 min read',
+    tags: ['Game development', 'TypeScript', 'Animation'],
+    content: [
+      {
+        type: 'paragraph',
+        content: 'There’s a shortcut to the playground on my homepage. Click the golden retriever sitting next to me. That’s King. In Bosphorus Dash he has one job, clearing a wooden crate as the Istanbul skyline rolls past.',
+      },
+      {
+        type: 'paragraph',
+        content: 'A surprisingly good way to test a game is to ask a very small question. If two people jump at exactly the same moment, will King get just as high on both screens?',
+      },
+      { type: 'heading', content: 'A jump in two lines' },
+      {
+        type: 'paragraph',
+        content: 'The pier is 400 drawing units wide. King stays at the same horizontal position while the planks and crates slide left. A tap gives him an upward speed of 310 units per second. Gravity takes away 840 units per second of speed every second.',
+      },
+      {
+        type: 'code',
+        language: 'typescript',
+        content: `function advanceJump(
+  state: { height: number; velocity: number },
+  dt: number
+) {
+  state.velocity -= 840 * dt;
+  state.height = Math.max(0, state.height + state.velocity * dt);
+}`,
+      },
+      {
+        type: 'paragraph',
+        content: 'At 60 frames per second, the first line subtracts 14 from 310. The second moves King up by 296 divided by 60, or about 4.93 units. On the next frame he gains 4.70. The steps get shorter, reverse direction and eventually bring his paws back to zero.',
+      },
+      { type: 'heading', content: 'Try three frame rates' },
+      {
+        type: 'paragraph',
+        content: 'The chart runs the game’s actual update function with a steady interval between frames. Watch the top of the arc as you switch from 30 to 120 fps.',
+      },
+      { type: 'jump-chart', content: '' },
+      {
+        type: 'paragraph',
+        content: 'At 30 fps, gravity takes away 28 units of speed before the very first move. At 120 fps, it takes away just seven. Using the speed at the end of each interval slightly underestimates the distance on the way up. The longer the interval, the bigger the error.',
+      },
+      {
+        type: 'paragraph',
+        content: 'For comparison, continuous motion gives a peak of 310² ÷ (2 × 840), about 57.2 units. To get closer with the same constant gravity, move by the average of the old and new velocities multiplied by the time step. Drawing only once per frame can still miss the precise peak.',
+      },
+      { type: 'heading', content: 'The crate is the real clock' },
+      {
+        type: 'paragraph',
+        content: 'King has to stay at least 16 units above the pier while the left edge of the crate travels from x = 85 to x = 53. The first crate moves at 165 units per second. That makes the danger zone 32 ÷ 165, roughly 194 milliseconds wide.',
+      },
+      {
+        type: 'callout',
+        calloutType: 'tip',
+        content: 'Try the first jump when the crate is about one dog-length away. Then try jumping much earlier. You can clear the front edge perfectly and still land on the back of the crate.',
+      },
+      {
+        type: 'paragraph',
+        content: 'The browser sometimes takes a long break between frames. The game limits a single step to 40 milliseconds. Even at the maximum speed of 335 units per second, that moves the crate only 13.4 units. A slow frame can stretch time, but the crate can’t skip the whole collision window in one step.',
+      },
+      { type: 'game-link', content: 'Play Bosphorus Dash' },
+    ],
+  },
+  {
+    slug: 'testing-retrieval-before-generation',
+    title: 'Did the right paragraph reach the model?',
+    description: 'A four-question test for a retrieval pipeline, with a tiny fictional handbook and a scorer you can run in plain Python.',
+    date: '2026-12-15',
+    readTime: '3 min read',
+    tags: ['AI', 'Retrieval', 'Python'],
+    content: [
+      {
+        type: 'paragraph',
+        content: 'Suppose a support bot says you can bring a bike on the last ferry. The answer sounds convincing. The citation goes to a page about bicycles. There’s only one problem. The page is the weekday timetable, and you asked about Sunday.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Before rewriting the prompt, I want to see exactly what the model received. A search result can be on topic and still be missing the one detail that decides the answer.',
+      },
+      { type: 'heading', content: 'Write a handbook small enough to check by eye' },
+      {
+        type: 'list',
+        content: 'Here’s a fictional ferry service with just four paragraphs. Each has a stable ID so I can compare results even if the ranking changes.',
+        items: [
+          'A · Weekdays. Bicycles are allowed on all departures.',
+          'B · Sundays. Bicycles are allowed before 18:00 only.',
+          'C · Timetable. The final Sunday ferry leaves at 20:00.',
+          'D · Tickets. Folding bikes travel free inside a bag.',
+        ],
+      },
+      {
+        type: 'paragraph',
+        content: 'For “Can I take my bicycle on the last Sunday ferry?” paragraph B gives the rule and C gives the time. I need both. A search engine that returns B and A has found two bicycle policies and still left me unable to answer.',
+      },
+      { type: 'heading', content: 'Score the complete evidence' },
+      {
+        type: 'paragraph',
+        content: 'Each test has a question, the required IDs and a simulated ranking. Here the model receives only the first two results. I count a success when that pair contains every required paragraph.',
+      },
+      {
+        type: 'code',
+        language: 'python',
+        content: `cases = [
+    ("Bike on a Monday?", {"A"}, ["A", "B", "D"]),
+    ("Bike at noon on Sunday?", {"B"}, ["A", "B", "D"]),
+    ("Last Sunday ferry?", {"C"}, ["C", "B", "A"]),
+    ("Bike on the last Sunday ferry?", {"B", "C"}, ["B", "A", "C"]),
+]
+
+def evaluate(k):
+    passes = 0
+    for question, required, ranked in cases:
+        missing = required - set(ranked[:k])
+        if missing:
+            print(question, "missing", sorted(missing))
+        else:
+            passes += 1
+    return passes, len(cases)
+
+print(evaluate(2))  # (3, 4)
+print(evaluate(3))  # (4, 4)`,
+      },
+      {
+        type: 'paragraph',
+        content: 'Counting any matching paragraph as a hit would give a perfect score at two results. Requiring all the evidence exposes the Sunday failure. Increasing the limit to three repairs this sample, at the cost of sending an extra paragraph on every question.',
+      },
+      { type: 'heading', content: 'Keep one question the handbook cannot answer' },
+      {
+        type: 'paragraph',
+        content: 'What happens on a public holiday? None of these paragraphs say. An empty set of required IDs would pass the Python check for every ranking. I keep unanswerable questions in a separate group and check whether the final response admits the missing rule.',
+      },
+      {
+        type: 'callout',
+        calloutType: 'tip',
+        content: 'Log the IDs in the final prompt as well as the IDs from search. A re-ranker, a duplicate filter or a context limit can drop paragraph C between those two points.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Four examples make a useful regression test for this particular bug. To choose a retrieval limit for a real product, I’d repeat the comparison on unseen questions, then review the final answers and the amount of text sent per request.',
+      },
+    ],
+  },
   {
     slug: 'building-honeypot-security-system',
     title: 'Building a Honeypot Security System: Lessons from Deceptive Defense',

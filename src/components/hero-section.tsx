@@ -1,5 +1,4 @@
 import { ArrowDown, FileText } from 'lucide-react';
-import { Soundtrack } from '@/components/soundtrack';
 
 export function HeroSection() {
   return (
@@ -10,8 +9,8 @@ export function HeroSection() {
             <i key={i} />
           ))}
         </div>
-        <a className="cat-link" href="#demos" aria-label="Play a game? Try Bosphorus Dash">
-          <span>Play a game?</span>
+        <a className="king-link" href="#demos" aria-label="Play with King in Bosphorus Dash">
+          <span>Play with King</span>
         </a>
       </div>
       <div className="wrap intro">
@@ -39,7 +38,6 @@ export function HeroSection() {
           </a>
         </div>
       </div>
-      <Soundtrack />
     </section>
   );
 }

@@ -2,22 +2,20 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { experienceData, educationData } from '@/data/experience';
 import { skillCategories } from '@/data/skills';
 import { PixelIcon } from '@/components/pixel-icons';
 import profile from '@/images/profile-copy.jpg';
 import basketball1 from '@/images/basketball1.jpg';
-import basketball2 from '@/images/basketball2.jpg';
 import football1 from '@/images/football1.jpg';
 import football2 from '@/images/football2.jpg';
 
 const photos = [
   { image: profile, caption: 'Mert Ali Çelik', position: '50% 30%' },
-  { image: football1, caption: 'On the field · #13', position: '50% 48%' },
-  { image: football2, caption: 'At practice', position: '50% 72%' },
-  { image: basketball1, caption: 'First seasons in İzmir', position: '50% 80%' },
-  { image: basketball2, caption: 'On the court', position: '50% 50%' },
+  { image: football1, caption: 'On the field', position: '50% 48%' },
+  { image: football2, caption: 'At graduation', position: '50% 72%' },
+  { image: basketball1, caption: 'Little baller', position: '50% 80%' },
 ];
 
 function Album() {
@@ -69,12 +67,17 @@ export function AboutSection() {
             coached defense for the women’s flag football team.
           </p>
           <a
-            className="text-link"
+            className="highlights"
+            aria-label="Watch football highlights on YouTube"
+            title="Football highlights on YouTube"
             href="https://www.youtube.com/watch?v=VQxN4uxEV3k"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Football highlights <ArrowUpRight size={17} />
+            <svg viewBox="0 0 32 24" width="36" aria-hidden="true">
+              <rect x="1" y="2" width="30" height="20" rx="6" fill="#eb1010" />
+              <path d="M13 7v10l9-5Z" fill="white" />
+            </svg>
           </a>
         </div>
         <div>

@@ -3,10 +3,24 @@
   <channel>
     <title>Mert Ali Çelik – Blog</title>
     <link>https://mertaliclk.com.tr/blog/</link>
-    <description>Technical articles on AI/ML, cybersecurity, full-stack development, and AI engineering.</description>
+    <description>Notes on building AI systems, web apps and games, with code and interactive examples.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 13 Mar 2026 16:56:18 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 12:49:58 GMT</lastBuildDate>
     <atom:link href="https://mertaliclk.com.tr/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How high can a golden retriever jump?</title>
+      <link>https://mertaliclk.com.tr/blog/how-king-jumps/</link>
+      <guid isPermaLink="true">https://mertaliclk.com.tr/blog/how-king-jumps/</guid>
+      <description>My dog King runs across the Bosphorus in a tiny browser game. Change the frame rate and see how it changes his jump height.</description>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Did the right paragraph reach the model?</title>
+      <link>https://mertaliclk.com.tr/blog/testing-retrieval-before-generation/</link>
+      <guid isPermaLink="true">https://mertaliclk.com.tr/blog/testing-retrieval-before-generation/</guid>
+      <description>A four-question test for a retrieval pipeline, with a tiny fictional handbook and a scorer you can run in plain Python.</description>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>LLM Agents: Building Autonomous AI Systems That Reason and Act</title>
       <link>https://mertaliclk.com.tr/blog/llm-agents-autonomous-systems/</link>

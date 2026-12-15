@@ -19,7 +19,6 @@
   .project-text h3 { font-size: 21px; }
   .project-text p { font-size: 15px; }
   .hero-actions .action { min-height: 46px; padding-inline: 16px; font-size: 15px; }
-  .soundtrack { bottom: 12px; right: 15px; }
 }
 @media (max-width: 800px) {
   .top-links { display: none; }
@@ -44,7 +43,6 @@
   .role { font-size: clamp(26px,6.5vw,34px); }
   .hero-actions { gap: 14px; margin-top: 21px; }
   .hero-actions .action { padding-inline: 15px; gap: 7px; }
-  .soundtrack { font-size: 12px; padding: 7px 9px; left: 12px; right: auto; }
   .block-section { padding-block: 40px 48px; }
   .section-heading { gap: 8px; }
   .section-heading h2 { font-size: clamp(23px, 5.95vw, 36px); }
@@ -95,4 +93,17 @@
   .site-footer p { order: 3; width: 100%; margin-top: 10px; }
   .switches button { font-size: 13px; }
   .album figcaption { font-size: 17px; }
+}
+@media (max-width: 800px) {
+  .lead-story { grid-template-columns: 1fr; }
+  .lead-story .story-art { aspect-ratio: 1.8; border: none; border-bottom: 2px solid var(--edge); background-position: right 68%; background-size: 148%; }
+}
+@media (max-width: 600px) {
+  .blog-card:not(.lead-story) { grid-template-columns: 1fr auto; gap: 8px; padding-block: 24px; }
+  .story-icon { display: none; }
+  .story-arrow { width: 18px; }
+  .lead-story .story-copy { padding: 20px; }
+  .lead-story h2 { font-size: 28px; }
+  .jump-chart { padding: 12px 6px; }
+  .jump-chart figcaption { padding: 0 9px; }
 }

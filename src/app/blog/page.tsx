@@ -1,3 +1,4 @@
+import { blogPosts } from '@/data/blog-posts';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Rss } from 'lucide-react';
@@ -7,26 +8,35 @@ import { BlogPostList } from '@/components/blog-post-list';
 
 export const metadata: Metadata = {
   title: 'Blog | Mert Ali Çelik',
-  description: 'Technical articles on AI/ML, cybersecurity, full-stack development, and AI engineering.',
+  description: 'Notes on building AI systems, web apps and games, with code and interactive examples.',
   alternates: {
     canonical: 'https://mertaliclk.com.tr/blog/',
   },
   openGraph: {
     title: 'Blog | Mert Ali Çelik',
-    description:
-      'Technical articles on AI/ML, cybersecurity, full-stack development, and AI engineering.',
+    description: 'Notes on building AI systems, web apps and games, with code and interactive examples.',
     images: ['/og-image.jpg'],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Blog | Mert Ali Çelik',
-    description:
-      'Technical articles on AI/ML, cybersecurity, full-stack development, and AI engineering.',
+    description: 'Notes on building AI systems, web apps and games, with code and interactive examples.',
     images: ['/og-image.jpg'],
   },
 };
 
 export default function BlogPage() {
+  // Keep full articles and their code samples out of the client search bundle.
+  const posts = blogPosts
+    .map(({ slug, title, description, date, readTime, tags }) => ({
+      slug,
+      title,
+      description,
+      date,
+      readTime,
+      tags,
+    }))
+    .sort((a, b) => b.date.localeCompare(a.date));
   return (
     <>
       <Header />
@@ -42,7 +52,7 @@ export default function BlogPage() {
             RSS
           </a>
         </div>
-        <BlogPostList />
+        <BlogPostList posts={posts} />
       </main>
       <Footer />
     </>

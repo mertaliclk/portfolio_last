@@ -2,9 +2,9 @@
 
 [Website](https://mertaliclk.com.tr) · [GitHub](https://github.com/mertaliclk) · [LinkedIn](https://www.linkedin.com/in/mertaliclk/)
 
-A personal portfolio set on the Bosphorus. Switch between day and night, browse the project archive and technical blog, or follow the cat to the playground.
+A personal portfolio set on the Bosphorus. Switch between day and night, browse the project archive and technical blog, or follow King, my golden retriever, to the playground.
 
-![Mert Ali Çelik overlooking the Bosphorus](public/og-image.jpg)
+![Mert Ali Çelik and King overlooking the Bosphorus](public/og-image.jpg)
 
 ## Run locally
 
@@ -36,7 +36,7 @@ GitHub Actions deploys the export when changes reach `main`. The paths assume th
 - [Project data](src/data/projects.ts) feeds the archive and static case studies. The [featured selection](src/components/projects-section.tsx) follows the three panels in the [cover sheet](public/art/projects.webp), from top to bottom.
 - [Posts](src/data/blog-posts.ts) populate the blog and article pages. Run `node scripts/generate-rss.mjs` after changing the feed content.
 - [Playground](src/components/demos-section.tsx) loads experiments when opened. In [Bosphorus Dash](src/components/bosphorus-dash.tsx), tap or press Space to jump and press Escape to pause. The best score and theme stay in the browser.
-- [Theme styles](src/app/globals.css) and [breakpoints](src/app/responsive.css) control the layout. The [music](src/components/soundtrack.tsx) is synthesized locally on request and stops when the tab is hidden.
+- [Theme styles](src/app/globals.css) and [breakpoints](src/app/responsive.css) control the layout. The clickable area over King is positioned relative to the scene in both themes.
 
 ## License
 

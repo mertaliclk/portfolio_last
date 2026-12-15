@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { advanceJump, clearance, takeoff } from '@/lib/jump';
 
 type Phase = 'ready' | 'playing' | 'paused' | 'over';
 const highScoreKey = 'mac.dash.best';
@@ -12,7 +13,7 @@ export function BosphorusDash() {
   const [best, setBest] = useState(0);
   const [score, setScore] = useState(0);
   const run = useRef(initialRun());
-  const cat = useRef<SVGGElement>(null);
+  const king = useRef<SVGGElement>(null);
   const crate = useRef<SVGGElement>(null);
   const dock = useRef<SVGGElement>(null);
   const field = useRef<HTMLButtonElement>(null);
@@ -31,15 +32,14 @@ export function BosphorusDash() {
     let frame: number;
     let previous = performance.now();
     const tick = (now: number) => {
-      // Limit the step after a stalled frame so a crate cannot skip the cat.
+      // Limit the step after a stalled frame so a crate cannot skip King.
       const dt = Math.min(0.04, Math.max(0, (now - previous) / 1000));
       previous = now;
       const state = run.current;
       const speed = Math.min(335, 165 + state.score * 10);
       state.distance += speed * dt;
       state.crate -= speed * dt;
-      state.velocity -= 840 * dt;
-      state.height = Math.max(0, state.height + state.velocity * dt);
+      advanceJump(state, dt);
 
       if (state.crate < -20) {
         state.crate = 420 + Math.random() * 80;
@@ -48,11 +48,14 @@ export function BosphorusDash() {
       }
 
       const bob = state.height || (Math.floor(state.distance / 12) % 2) * 2;
-      cat.current?.setAttribute('transform', 'translate(62 ' + (130 - Math.round(bob)) + ')');
+      // Drive the stride from the same clock as the dock, so it freezes on pause.
+      const stride = state.height ? 'jump' : Math.floor(state.distance / 12) % 2 ? 'reach' : 'tuck';
+      king.current?.setAttribute('data-stride', stride);
+      king.current?.setAttribute('transform', 'translate(62 ' + (130 - Math.round(bob)) + ')');
       crate.current?.setAttribute('transform', 'translate(' + Math.round(state.crate) + ' 112)');
       dock.current?.setAttribute('transform', 'translate(-' + Math.floor(state.distance % 24) + ' 0)');
 
-      if (state.crate < 85 && state.crate > 53 && state.height < 16) {
+      if (state.crate < 85 && state.crate > 53 && state.height < clearance) {
         setPhase('over');
         if (state.score > best) {
           setBest(state.score);
@@ -86,7 +89,7 @@ export function BosphorusDash() {
       }
       setPhase('playing');
     } else if (run.current.height === 0) {
-      run.current.velocity = 310;
+      run.current.velocity = takeoff;
     }
   }
 
@@ -158,15 +161,23 @@ export function BosphorusDash() {
             <path fill="#dd7d44" stroke="#372446" strokeWidth="2" d="M1 1h16v16H1z" />
             <path stroke="#ffcd7b" strokeWidth="2" d="m3 3 12 12m0-12L3 15" />
           </g>
-          <g ref={cat} transform="translate(62 130)">
-            <path
-              fill="#ff942c"
-              stroke="#312044"
-              strokeWidth="2"
-              d="M5-3V-8H1v-7h3v4h9v-8l4 4h5l3-4v13h-4v5h-4v-3H9v3H5z"
-            />
-            <path fill="#fffbdb" d="M15-8h8v2h-8zm-6 1h8v2H9z" />
-            <path fill="#312044" d="M16-12h2v3h-2zm6 0h2v3h-2zM9-10h2v2H9z" />
+          <g ref={king} transform="translate(62 130)" stroke="#39223c" strokeWidth="1.5" fill="#f3aa43">
+            <path className="tail" d="M5-11H1v-3h-3v-3h-4v4h1v3h3v2h4v1h4Z" />
+            <g fill="#bf6e34" className="far-paws">
+              <path d="M7-8v7h5v-2h-2v-5ZM15-8v7h5v-2h-2v-5Z" />
+            </g>
+            <path d="M3-5v-6h2v-2h9v-3h4v1h4v8h-2v2H7Z" />
+            <path fill="#ffe69a" stroke="none" d="M8-8h9v-3h4v4h-2v1H8ZM5-12h8v1H5Z" />
+            <path className="hind-paw" d="M4-9v8h5v-2H7v-4" />
+            <path className="front-paw" fill="#ffd175" d="M17-8v7h5v-2h-2v-5" />
+            <path stroke="#286884" strokeWidth="2" d="M15-15l7 4" />
+            <path fill="#ff8280" d="M24-12h3v4h-3Z" />
+            <path fill="#ffbf57" d="M15-15v-5h2v-2h7v2h2v3h4v4h-2v1h-8v-1h-3v-2Z" />
+            <path fill="#cd7432" d="M18-20h-3v2h-2v6h4v-2h2v-5" />
+            <g stroke="none">
+              <path fill="#fff1b9" d="M23-16h6v2h-2v1h-5v-2h1Z" />
+              <path fill="#39223c" d="M22-19h2v3h-2Zm6 2h3v3h-3Z" />
+            </g>
           </g>
         </svg>
         {phase !== 'playing' && (
@@ -182,7 +193,7 @@ export function BosphorusDash() {
         )}
       </button>
       <div className="game-caption">
-        <p>Tap or press Space to jump over crates.</p>
+        <p>Jump with King! Tap or press Space.</p>
         <div role="status">
           Score {score} · Best {best}
         </div>
