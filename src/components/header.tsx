@@ -87,6 +87,7 @@ export function Header() {
               <Menu />
             </SheetTrigger>
             <SheetContent
+              className="overflow-y-auto overscroll-contain"
               aria-describedby={undefined}
               onCloseAutoFocus={(event) => {
                 // Release the modal scroll lock before moving to the section.

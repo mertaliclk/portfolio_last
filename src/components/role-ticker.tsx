@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from 'react';
 
-const roles = ['AI Developer', 'ML Engineer', 'Full Stack Developer', 'Cybersecurity Enthusiast'];
+const roles = [
+  'AI/ML Developer',
+  'Computer Scientist',
+  'Full Stack Developer',
+  'ML Engineer',
+  'Cybersecurity Enthusiast',
+];
 const hold = 2500;
 const typeDelay = 70;
 const eraseDelay = 35;
@@ -13,7 +19,7 @@ export function RoleTicker() {
   const [text, setText] = useState(roles[0]);
 
   useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let index = 0;
     let shown = roles[0].length;
     let erasing = true;
@@ -21,12 +27,6 @@ export function RoleTicker() {
 
     const step = () => {
       const role = roles[index];
-      if (still) {
-        index = (index + 1) % roles.length;
-        setText(roles[index]);
-        timer = setTimeout(step, hold);
-        return;
-      }
       if (erasing) {
         shown--;
         if (shown === 0) {
@@ -43,8 +43,26 @@ export function RoleTicker() {
       }
     };
 
-    timer = setTimeout(step, hold);
-    return () => clearTimeout(timer);
+    function syncMotion() {
+      clearTimeout(timer);
+      if (motion.matches) {
+        index = 0;
+        shown = roles[0].length;
+        erasing = true;
+        setText(roles[0]);
+      } else if (!document.hidden) {
+        timer = setTimeout(step, shown === roles[index].length ? hold : typeDelay);
+      }
+    }
+
+    syncMotion();
+    motion.addEventListener('change', syncMotion);
+    document.addEventListener('visibilitychange', syncMotion);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener('change', syncMotion);
+      document.removeEventListener('visibilitychange', syncMotion);
+    };
   }, []);
 
   return (

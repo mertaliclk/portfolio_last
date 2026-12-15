@@ -1,4 +1,4 @@
-import { ArrowDown, FileText } from 'lucide-react';
+import { ArrowDown, ChevronRight, FileText } from 'lucide-react';
 import { RoleTicker } from '@/components/role-ticker';
 
 export function HeroSection() {
@@ -22,10 +22,9 @@ export function HeroSection() {
           Mert Ali Çelik<span aria-hidden="true">.</span>
         </h1>
         <p className="role">
-          <span aria-hidden="true">&gt;</span> <RoleTicker />
-          <span className="cursor" aria-hidden="true">
-            _
-          </span>
+          <ChevronRight aria-hidden="true" strokeWidth={3.4} />
+          <RoleTicker />
+          <span className="cursor" aria-hidden="true" />
         </p>
         <p className="bio">
           I build AI tools for global trade and turn my ideas into web apps, models, and games.
