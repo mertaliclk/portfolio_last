@@ -31,16 +31,16 @@
 @media (max-width: 700px) {
   :root { --mast: 65px; }
   .wrap { width: 88%; }
-  .wordmark { gap: 6px; font-size: 27px; }
+  .wordmark { gap: 5px; font-size: 26px; }
   .wordmark img { width: 34px; }
   .top-social { display: none; }
-  .utilities .action { margin-left: 5px; padding: 0 12px; min-height: 35px; font-size: 14px; gap: 5px; }
+  .utilities .action { margin-left: 5px; padding: 0 12px; min-height: 40px; font-size: 14px; gap: 5px; }
   .menu-toggle { margin-left: 8px; margin-right: -7px; }
   .scene { width: 190%; mask-image: linear-gradient(transparent 1%,black 25%); }
   .intro { padding-block: 40px 68vw; }
   .intro h1 { font-size: min(12.85vw,78px); margin: .06em 0 .105em -.04em; }
   .intro .bio { max-width: 26em; font-size: clamp(16px, 3.95vw, 19px); }
-  .role { font-size: clamp(20px,6.2vw,34px); white-space: nowrap; }
+  .role { font-size: clamp(18px,6vw,32px); }
   .hero-actions { gap: 14px; margin-top: 21px; }
   .hero-actions .action { padding-inline: 15px; gap: 7px; }
   .block-section { padding-block: 40px 48px; }
@@ -62,7 +62,13 @@
   .hero-actions .action { font-size: 14px; gap: 5px; padding-inline: 11px; }
   .section-heading .text-link { font-size: 13px; }
   .section-heading h2 { font-size: 5.7vw; }
-  .utilities .action { padding-inline: 9px; }
+  .utilities .action { padding-inline: 9px; white-space: nowrap; }
+}
+@media (max-width: 355px) {
+  .utilities .action svg { display: none; }
+  .wordmark { font-size: 24px; }
+  .wordmark img { width: 30px; }
+  .menu-toggle { margin-left: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
