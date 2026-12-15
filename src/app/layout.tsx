@@ -20,9 +20,12 @@ export const metadata: Metadata = {
   keywords: ['AI Developer', 'Machine Learning', 'Full Stack Developer', 'Cybersecurity', 'Portfolio', 'Mert Ali Çelik', 'Next.js', 'React'],
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/favicon.ico', sizes: '32x32 48x48' },
       { url: '/favicon.svg', type: 'image/svg+xml' },
       { url: '/favicon.png', type: 'image/png', sizes: '32x32' },
+      // Google Search wants square icons in multiples of 48px.
+      { url: '/icon-96.png', type: 'image/png', sizes: '96x96' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
     ],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
