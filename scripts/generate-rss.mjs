@@ -1,6 +1,6 @@
 /**
  * Build-time RSS feed generator.
- * Run after `next build`: node scripts/generate-rss.mjs
+ * Run before `next build`: node scripts/generate-rss.mjs
  * Outputs public/rss.xml
  */
 import { readFileSync, writeFileSync } from 'fs';
@@ -66,7 +66,7 @@ const rss = `<?xml version="1.0" encoding="UTF-8"?>
   <channel>
     <title>Mert Ali Çelik – Blog</title>
     <link>${BASE_URL}/blog/</link>
-    <description>Technical articles on AI/ML, cybersecurity, full-stack development, and AI engineering.</description>
+    <description>Notes on building AI systems, web apps and games, with code and interactive examples.</description>
     <language>en-us</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />

@@ -1,149 +1,132 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { blogPosts } from '@/data/blog-posts';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Clock, Calendar, Search, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import type { BlogPost } from '@/data/blog-posts';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bot,
+  BookOpen,
+  BrainCircuit,
+  Database,
+  FileSearch,
+  MessageSquareText,
+  Search,
+  ShieldCheck,
+  Video,
+} from 'lucide-react';
 
-export function BlogPostList() {
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+type Summary = Omit<BlogPost, 'content'>;
+const illustrations = {
+  'testing-retrieval-before-generation': FileSearch,
+  'llm-agents-autonomous-systems': Bot,
+  'prompt-engineering-beyond-basics': MessageSquareText,
+  'rag-pipelines-practical-guide': Database,
+  'building-honeypot-security-system': ShieldCheck,
+  'ml-gender-classification-from-scratch': BrainCircuit,
+  'real-time-video-conferencing-webrtc': Video,
+};
 
-  const sortedPosts = useMemo(
-    () => [...blogPosts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
-    []
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+
+function PostCard({ post }: { post: Summary }) {
+  const featured = post.slug === 'how-king-jumps';
+  const Icon = illustrations[post.slug as keyof typeof illustrations] ?? BookOpen;
+  return (
+    <Link
+      className={featured ? 'blog-card lead-story' : 'blog-card'}
+      href={`/blog/${post.slug}/`}
+      prefetch={false}
+    >
+      {featured ? (
+        <div className="story-art" />
+      ) : (
+        <div className="story-icon">
+          <Icon aria-hidden="true" />
+        </div>
+      )}
+      <div className="story-copy">
+        <p className="story-date">
+          <time dateTime={post.date}>{dateFormat.format(new Date(post.date))}</time> · {post.readTime}
+        </p>
+        <h2>{post.title}</h2>
+        <p>{post.description}</p>
+        {featured ? (
+          <span className="action primary-action small-action">
+            Read the story <ArrowRight size={17} />
+          </span>
+        ) : (
+          <ul className="tags">
+            {post.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {!featured && <ArrowUpRight className="story-arrow" aria-hidden="true" />}
+    </Link>
   );
+}
 
-  const allTags = useMemo(() => {
-    const tagSet = new Set<string>();
-    blogPosts.forEach((p) => p.tags.forEach((t) => tagSet.add(t)));
-    return Array.from(tagSet).sort();
-  }, []);
-
-  const filteredPosts = useMemo(() => {
-    let posts = sortedPosts;
-    if (selectedTag) {
-      posts = posts.filter((p) => p.tags.includes(selectedTag));
-    }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      posts = posts.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q) ||
-          p.tags.some((t) => t.toLowerCase().includes(q))
-      );
-    }
-    return posts;
-  }, [sortedPosts, selectedTag, searchQuery]);
+export function BlogPostList({ posts }: { posts: Summary[] }) {
+  const [tag, setTag] = useState('');
+  const [query, setQuery] = useState('');
+  const tags = Array.from(new Set(posts.flatMap((post) => post.tags))).sort();
+  const matches = posts.filter(
+    (post) =>
+      (!tag || post.tags.includes(tag)) &&
+      [post.title, post.description, ...post.tags]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
 
   return (
     <>
-      {/* Search & Filter */}
-      <div className="space-y-4 mb-8">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
+      <div className="filters">
+        <label>
+          <Search size={19} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search posts"
             placeholder="Search posts..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-10"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
           />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Clear search"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setSelectedTag(null)}
-            className={`px-3 py-1 rounded-full text-xs font-medium border transition-all duration-200 ${
-              !selectedTag
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-transparent text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'
-            }`}
-          >
-            All
-          </button>
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-all duration-200 ${
-                selectedTag === tag
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-transparent text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'
-              }`}
-            >
-              {tag}
-            </button>
+        </label>
+        <select aria-label="Filter by topic" value={tag} onChange={(event) => setTag(event.target.value)}>
+          <option value="">All topics</option>
+          {tags.map((name) => (
+            <option key={name}>{name}</option>
           ))}
-        </div>
+        </select>
       </div>
-
-      {/* Results */}
-      {filteredPosts.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground">
-          <p className="text-lg">No posts found matching your criteria.</p>
+      <div className="my-6 flex items-center justify-between text-muted-foreground">
+        <span role="status">
+          {matches.length} of {posts.length} posts
+        </span>
+        {(tag || query) && (
           <button
-            onClick={() => { setSelectedTag(null); setSearchQuery(''); }}
-            className="text-primary hover:underline mt-2 text-sm"
+            className="text-link"
+            onClick={() => {
+              setTag('');
+              setQuery('');
+            }}
           >
             Clear filters
           </button>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {filteredPosts.map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}`} className="block group blog-card-tilt">
-              <Card className="transition-all duration-300 group-hover:shadow-lg group-hover:border-primary/30">
-                <CardHeader>
-                  <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mb-2">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5" />
-                      <time dateTime={post.date}>
-                        {new Date(post.date).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })}
-                      </time>
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" />
-                      {post.readTime}
-                    </span>
-                  </div>
-                  <CardTitle className="text-xl md:text-2xl group-hover:text-primary transition-colors">
-                    {post.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground mb-4">{post.description}</p>
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap gap-2">
-                      {post.tags.map((tag) => (
-                        <Badge key={tag} variant="secondary">{tag}</Badge>
-                      ))}
-                    </div>
-                    <span className="text-sm text-primary font-medium flex items-center gap-1 group-hover:gap-2 transition-all">
-                      Read more <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      )}
+        )}
+      </div>
+      {!matches.length && <p>No matches. Try a different search or topic.</p>}
+      {matches.map((post) => (
+        <PostCard key={post.slug} post={post} />
+      ))}
     </>
   );
 }

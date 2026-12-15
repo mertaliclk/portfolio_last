@@ -1,26 +1,15 @@
 import '@/lib/server-storage-fix';
 import type {Metadata} from 'next';
-import { Roboto, Lora } from 'next/font/google';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/pixelify-sans';
 import './globals.css';
+import './responsive.css';
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from '@/components/theme-provider';
 import Script from 'next/script';
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || '';
-
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-roboto',
-  display: 'swap',
-});
-
-const lora = Lora({
-  subsets: ['latin'],
-  weight: ['700'],
-  variable: '--font-lora',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Mert Ali Çelik | AI Developer',
@@ -46,7 +35,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/og-image.png',
+        url: '/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'Mert Ali Çelik – AI Developer Portfolio',
@@ -57,9 +46,10 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Mert Ali Çelik | AI Developer',
     description: 'AI Developer building intelligent systems at the intersection of machine learning, security, and full-stack development.',
-    images: ['/og-image.png'],
+    images: ['/og-image.jpg'],
   },
   alternates: {
+    canonical: '/',
     types: {
       'application/rss+xml': '/rss.xml',
     },
@@ -76,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`!scroll-smooth ${roboto.variable} ${lora.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="font-body antialiased bg-background">
           {/* JSON-LD Structured Data */}
           <script

@@ -48,8 +48,8 @@ export function NeuralNetworkDemo() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = canvas.offsetWidth;
+    const h = canvas.offsetHeight;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
@@ -65,7 +65,7 @@ export function NeuralNetworkDemo() {
     // Axes
     const style = getComputedStyle(document.documentElement);
     const mutedColor = style.getPropertyValue('--muted-foreground').trim() || '#888';
-    ctx.strokeStyle = mutedColor;
+    ctx.strokeStyle = `hsl(${mutedColor})`;
     ctx.lineWidth = 0.5;
     ctx.globalAlpha = 0.3;
 
@@ -106,9 +106,6 @@ export function NeuralNetworkDemo() {
     ctx.arc(pointX, pointY, 4, 0, Math.PI * 2);
     ctx.fill();
 
-    // Restore canvas size for CSS
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
   }, [activation, rawZ, output]);
 
   useEffect(() => {
@@ -245,6 +242,7 @@ export function NeuralNetworkDemo() {
           ))}
         </div>
         <canvas
+          aria-label="Activation function graph"
           ref={graphCanvasRef}
           width={80}
           height={40}
@@ -262,9 +260,9 @@ export function NeuralNetworkDemo() {
       <div className="space-y-3 text-sm">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-xs text-muted-foreground">Input x₁: {inputs[0].toFixed(1)}</label>
+            <label htmlFor="neuron-x1" className="text-xs text-muted-foreground">Input x₁: {inputs[0].toFixed(1)}</label>
             <input
-              type="range"
+              id="neuron-x1" type="range"
               min={0}
               max={1}
               step={0.1}
@@ -274,9 +272,9 @@ export function NeuralNetworkDemo() {
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Input x₂: {inputs[1].toFixed(1)}</label>
+            <label htmlFor="neuron-x2" className="text-xs text-muted-foreground">Input x₂: {inputs[1].toFixed(1)}</label>
             <input
-              type="range"
+              id="neuron-x2" type="range"
               min={0}
               max={1}
               step={0.1}
@@ -288,9 +286,9 @@ export function NeuralNetworkDemo() {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-xs text-muted-foreground">Weight w₁: {weights[0].toFixed(2)}</label>
+            <label htmlFor="neuron-w1" className="text-xs text-muted-foreground">Weight w₁: {weights[0].toFixed(2)}</label>
             <input
-              type="range"
+              id="neuron-w1" type="range"
               min={-2}
               max={2}
               step={0.1}
@@ -300,9 +298,9 @@ export function NeuralNetworkDemo() {
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Weight w₂: {weights[1].toFixed(2)}</label>
+            <label htmlFor="neuron-w2" className="text-xs text-muted-foreground">Weight w₂: {weights[1].toFixed(2)}</label>
             <input
-              type="range"
+              id="neuron-w2" type="range"
               min={-2}
               max={2}
               step={0.1}
@@ -313,9 +311,9 @@ export function NeuralNetworkDemo() {
           </div>
         </div>
         <div className="max-w-[200px] mx-auto">
-          <label className="text-xs text-muted-foreground">Bias: {bias[0].toFixed(2)}</label>
+          <label htmlFor="neuron-bias" className="text-xs text-muted-foreground">Bias: {bias[0].toFixed(2)}</label>
           <input
-            type="range"
+            id="neuron-bias" type="range"
             min={-2}
             max={2}
             step={0.1}

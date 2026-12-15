@@ -1,43 +1,33 @@
 import { codeToHtml } from 'shiki';
+import { CodeCopy } from '@/components/code-copy';
 
 interface CodeBlockProps {
   code: string;
   language?: string;
 }
 
-export async function CodeBlock({ code, language }: CodeBlockProps) {
-  const lang = language || 'text';
-
-  let html: string;
-  try {
-    html = await codeToHtml(code, {
+export async function CodeBlock({ code, language = 'text' }: CodeBlockProps) {
+  const highlight = (lang: string) =>
+    codeToHtml(code, {
       lang,
       themes: {
-        light: 'github-light',
-        dark: 'github-dark',
+        light: 'github-light-high-contrast',
+        dark: 'github-dark-high-contrast',
       },
     });
-  } catch {
-    // Fallback for unknown languages
-    html = await codeToHtml(code, {
-      lang: 'text',
-      themes: {
-        light: 'github-light',
-        dark: 'github-dark',
-      },
-    });
-  }
+  const html = await highlight(language).catch(() => highlight('text'));
 
   return (
-    <div className="relative my-6">
-      {language && (
-        <div className="absolute top-0 right-0 px-3 py-1 text-xs font-mono text-muted-foreground bg-muted rounded-bl-md rounded-tr-md z-10">
-          {language}
-        </div>
-      )}
+    <div className="code-sample">
+      <div className="code-tools">
+        <span>{language}</span>
+        <CodeCopy />
+      </div>
       <div
-        className="rounded-lg overflow-x-auto border [&_pre]:p-4 [&_pre]:text-sm [&_pre]:leading-relaxed [&_code]:font-mono
-          [&_.shiki]:!bg-muted dark:[&_.shiki.github-light]:hidden [&_.shiki.github-dark]:hidden dark:[&_.shiki.github-dark]:block"
+        className="code-window"
+        tabIndex={0}
+        role="region"
+        aria-label={language + ' code sample'}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </div>
