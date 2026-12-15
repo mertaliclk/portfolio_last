@@ -35,7 +35,7 @@ GitHub Actions deploys the export when changes reach `main`. The paths assume th
 - [Homepage](src/app/page.tsx) assembles the sections. Edit the [intro](src/components/hero-section.tsx), [experience](src/data/experience.ts), [skills](src/data/skills.ts), [social links](src/data/social-links.ts) and [résumé](public/resume.pdf) independently.
 - [Project data](src/data/projects.ts) feeds the archive and static case studies. The [featured selection](src/components/projects-section.tsx) follows the three panels in the [cover sheet](public/art/projects.webp), from top to bottom.
 - [Posts](src/data/blog-posts.ts) populate the blog and article pages. Run `node scripts/generate-rss.mjs` after changing the feed content.
-- [Playground](src/components/demos-section.tsx) loads experiments when opened. In [Bosphorus Dash](src/components/bosphorus-dash.tsx), tap or press Space to jump and press Escape to pause. The best score and theme stay in the browser.
+- [Playground](src/components/demos-section.tsx) loads experiments when opened. In [King’s Run](src/components/kings-run.tsx), tap or press Space to jump and press Escape to pause. The best score and theme stay in the browser.
 - [Theme styles](src/app/globals.css) and [breakpoints](src/app/responsive.css) control the layout. The clickable area over King is positioned relative to the scene in both themes.
 
 ## License

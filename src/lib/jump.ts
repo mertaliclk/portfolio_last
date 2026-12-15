@@ -1,4 +1,4 @@
-// Shared by Bosphorus Dash and the frame-rate experiment in the blog.
+// Shared by King’s Run and the frame-rate experiment in the blog.
 export const takeoff = 310;
 export const clearance = 16;
 

@@ -28,7 +28,7 @@ export const blogPosts: BlogPost[] = [
     content: [
       {
         type: 'paragraph',
-        content: 'There’s a shortcut to the playground on my homepage. Click the golden retriever sitting next to me. That’s King. In Bosphorus Dash he has one job, clearing a wooden crate as the Istanbul skyline rolls past.',
+        content: 'There’s a shortcut to the playground on my homepage. Click the golden retriever sitting next to me. That’s King. In King’s Run he has one job, clearing a wooden crate as the Istanbul skyline rolls past.',
       },
       {
         type: 'paragraph',
@@ -82,7 +82,7 @@ export const blogPosts: BlogPost[] = [
         type: 'paragraph',
         content: 'The browser sometimes takes a long break between frames. The game limits a single step to 40 milliseconds. Even at the maximum speed of 335 units per second, that moves the crate only 13.4 units. A slow frame can stretch time, but the crate can’t skip the whole collision window in one step.',
       },
-      { type: 'game-link', content: 'Play Bosphorus Dash' },
+      { type: 'game-link', content: 'Play King’s Run' },
     ],
   },
   {

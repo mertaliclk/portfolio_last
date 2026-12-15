@@ -110,10 +110,11 @@ export function PathfindingVisualizer() {
   const [algorithm, setAlgorithm] = useState<Algorithm>('bfs');
   const [isRunning, setIsRunning] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
-  const [mouseDown, setMouseDown] = useState(false);
   const [drawMode, setDrawMode] = useState<'wall' | 'erase'>('wall');
   const animRef = useRef<NodeJS.Timeout | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  // The cell a stroke started on decides whether it draws or erases walls.
+  const stroke = useRef<{ paint: 'wall' | 'empty'; last: string } | null>(null);
   const prevGridSize = useRef({ rows, cols });
 
   // Re-create grid when size changes (orientation change, resize)
@@ -150,18 +151,17 @@ export function PathfindingVisualizer() {
     setIsComplete(false);
   }, [rows, cols]);
 
-  const handleCellInteraction = useCallback((r: number, c: number) => {
-    if (isRunning) return;
+  const paintCell = useCallback((r: number, c: number, paint: 'wall' | 'empty') => {
     setGrid(prev => {
+      const type = prev[r][c].type;
+      if (type === 'start' || type === 'end' || type === 'visited' || type === 'path') return prev;
+      if (type === paint) return prev;
       const newGrid = prev.map(row => row.map(cell => ({ ...cell })));
-      const cell = newGrid[r][c];
-      if (cell.type === 'start' || cell.type === 'end') return prev;
-      if (cell.type === 'visited' || cell.type === 'path') return prev;
-      cell.type = drawMode === 'wall' ? (cell.type === 'wall' ? 'empty' : 'wall') : 'empty';
+      newGrid[r][c].type = paint;
       return newGrid;
     });
     setIsComplete(false);
-  }, [isRunning, drawMode]);
+  }, []);
 
   const runAlgorithm = useCallback(() => {
     clearPath();
@@ -325,22 +325,40 @@ export function PathfindingVisualizer() {
     return () => { if (animRef.current) clearTimeout(animRef.current); };
   }, []);
 
-  // Touch handler: map touch position to grid cell
-  const handleTouchGrid = useCallback((e: React.TouchEvent) => {
-    if (isRunning) return;
-    e.preventDefault();
-    const gridEl = gridRef.current;
-    if (!gridEl) return;
-    const rect = gridEl.getBoundingClientRect();
-    const touch = e.touches[0];
-    const x = touch.clientX - rect.left;
-    const y = touch.clientY - rect.top;
-    const col = Math.floor((x / rect.width) * cols);
-    const row = Math.floor((y / rect.height) * rows);
-    if (row >= 0 && row < rows && col >= 0 && col < cols) {
-      handleCellInteraction(row, col);
-    }
-  }, [isRunning, rows, cols, handleCellInteraction]);
+  // One pointer path for mouse, pen and touch. Separate touch and mouse
+  // handlers toggled a tapped cell twice, so taps never drew a wall.
+  const cellAt = (e: React.PointerEvent) => {
+    const rect = gridRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    const col = Math.floor(((e.clientX - rect.left) / rect.width) * cols);
+    const row = Math.floor(((e.clientY - rect.top) / rect.height) * rows);
+    return row >= 0 && row < rows && col >= 0 && col < cols ? [row, col] : null;
+  };
+
+  const startStroke = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isRunning || !e.isPrimary || e.button !== 0) return;
+    const at = cellAt(e);
+    if (!at) return;
+    const [r, c] = at;
+    const paint = drawMode === 'wall' && grid[r][c].type !== 'wall' ? 'wall' : 'empty';
+    stroke.current = { paint, last: `${r},${c}` };
+    paintCell(r, c, paint);
+  };
+
+  const continueStroke = (e: React.PointerEvent<HTMLDivElement>) => {
+    // The mouse button may have been released outside the grid.
+    if (e.buttons === 0) stroke.current = null;
+    const at = stroke.current && cellAt(e);
+    if (!stroke.current || !at) return;
+    const key = `${at[0]},${at[1]}`;
+    if (key === stroke.current.last) return;
+    stroke.current.last = key;
+    paintCell(at[0], at[1], stroke.current.paint);
+  };
+
+  const endStroke = () => {
+    stroke.current = null;
+  };
 
   const getCellColor = (type: CellType) => {
     switch (type) {
@@ -387,17 +405,15 @@ export function PathfindingVisualizer() {
         ref={gridRef}
         className="grid gap-[1px] bg-border/30 rounded-lg overflow-hidden select-none"
         style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, touchAction: 'none' }}
-        onMouseLeave={() => setMouseDown(false)}
-        onTouchStart={handleTouchGrid}
-        onTouchMove={handleTouchGrid}
+        onPointerDown={startStroke}
+        onPointerMove={continueStroke}
+        onPointerUp={endStroke}
+        onPointerCancel={endStroke}
       >
         {grid.flat().map((cell) => (
           <div
             key={`${cell.row}-${cell.col}`}
             className={`aspect-square ${getCellColor(cell.type)} transition-colors duration-150 cursor-pointer`}
-            onMouseDown={() => { setMouseDown(true); handleCellInteraction(cell.row, cell.col); }}
-            onMouseUp={() => setMouseDown(false)}
-            onMouseEnter={() => { if (mouseDown) handleCellInteraction(cell.row, cell.col); }}
           />
         ))}
       </div>

@@ -199,7 +199,7 @@ export function BSTVisualizer() {
           onChange={e => setInputValue(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') handleInsert(); }}
           placeholder="Value"
-          className="w-20 bg-muted/30 border border-border/50 rounded-md px-2 py-1.5 text-sm font-mono text-center focus:outline-none focus:border-primary/50"
+          className="w-20 bg-muted/30 border border-border/50 rounded-md px-2 py-1.5 text-base sm:text-sm font-mono text-center focus:outline-none focus:border-primary/50"
         />
         <Button onClick={handleInsert} size="sm" variant="outline" disabled={!inputValue}>
           <Plus className="mr-1 h-3.5 w-3.5" /> Insert

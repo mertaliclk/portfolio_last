@@ -1,4 +1,5 @@
 import { ArrowDown, FileText } from 'lucide-react';
+import { RoleTicker } from '@/components/role-ticker';
 
 export function HeroSection() {
   return (
@@ -9,7 +10,7 @@ export function HeroSection() {
             <i key={i} />
           ))}
         </div>
-        <a className="king-link" href="#demos" aria-label="Play with King in Bosphorus Dash">
+        <a className="king-link" href="#demos" aria-label="Play King’s Run">
           <span>Play with King</span>
         </a>
       </div>
@@ -21,13 +22,13 @@ export function HeroSection() {
           Mert Ali Çelik<span aria-hidden="true">.</span>
         </h1>
         <p className="role">
-          <span aria-hidden="true">&gt;</span> AI Developer
+          <span aria-hidden="true">&gt;</span> <RoleTicker />
           <span className="cursor" aria-hidden="true">
             _
           </span>
         </p>
         <p className="bio">
-          I build AI tools for global trade at ATEZ and turn my ideas into web apps, models, and games.
+          I build AI tools for global trade and turn my ideas into web apps, models, and games.
         </p>
         <div className="hero-actions">
           <a className="action primary-action" href="#projects">

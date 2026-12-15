@@ -122,7 +122,7 @@ export function SecurityPlayground() {
               placeholder="Type a password to analyze..."
               value={password}
               onChange={e => setPassword(e.target.value)}
-              className="w-full bg-muted/30 border border-border/50 rounded-lg px-3 py-2 pr-10 text-sm font-mono focus:outline-none focus:border-primary/50 transition-colors"
+              className="w-full bg-muted/30 border border-border/50 rounded-lg px-3 py-2 pr-10 text-base sm:text-sm font-mono focus:outline-none focus:border-primary/50 transition-colors"
             />
             <button
               onClick={() => setShowPassword(p => !p)}
@@ -196,7 +196,7 @@ export function SecurityPlayground() {
             placeholder="Type text to hash..."
             value={hashInput}
             onChange={e => setHashInput(e.target.value)}
-            className="w-full bg-muted/30 border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full bg-muted/30 border border-border/50 rounded-lg px-3 py-2 text-base sm:text-sm font-mono focus:outline-none focus:border-primary/50 transition-colors"
           />
 
           <div className="space-y-2">
@@ -230,7 +230,7 @@ export function SecurityPlayground() {
             placeholder="Type text to encrypt..."
             value={caesarText}
             onChange={e => setCaesarText(e.target.value)}
-            className="w-full bg-muted/30 border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full bg-muted/30 border border-border/50 rounded-lg px-3 py-2 text-base sm:text-sm font-mono focus:outline-none focus:border-primary/50 transition-colors"
           />
 
           <div>

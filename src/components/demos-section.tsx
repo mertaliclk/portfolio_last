@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { PixelIcon } from '@/components/pixel-icons';
-import { BosphorusDash } from '@/components/bosphorus-dash';
+import { KingsRun } from '@/components/kings-run';
 
 import {
   Route,
@@ -175,7 +175,7 @@ export function DemosSection() {
           </h2>
         </div>
         <div className="play-layout">
-          <BosphorusDash />
+          <KingsRun />
           <div>
             <div className="switches" role="group" aria-label="Demo category">
               {categories.map((name) => (

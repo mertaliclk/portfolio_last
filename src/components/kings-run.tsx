@@ -8,7 +8,7 @@ type Phase = 'ready' | 'playing' | 'paused' | 'over';
 const highScoreKey = 'mac.dash.best';
 const initialRun = () => ({ height: 0, velocity: 0, crate: 450, distance: 0, score: 0 });
 
-export function BosphorusDash() {
+export function KingsRun() {
   const [phase, setPhase] = useState<Phase>('ready');
   const [best, setBest] = useState(0);
   const [score, setScore] = useState(0);
@@ -17,6 +17,7 @@ export function BosphorusDash() {
   const crate = useRef<SVGGElement>(null);
   const dock = useRef<SVGGElement>(null);
   const field = useRef<HTMLButtonElement>(null);
+  const dash = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -70,13 +71,21 @@ export function BosphorusDash() {
       frame = requestAnimationFrame(tick);
     };
     const pause = () => setPhase('paused');
+    // Pause when the player presses anywhere outside the game, including a
+    // touch that starts a scroll. Focus is no signal here: Safari blurs a
+    // button when it is tapped, so every tap would pause instead of jump.
+    const pressOutside = (event: PointerEvent) => {
+      if (!dash.current?.contains(event.target as Node)) pause();
+    };
     window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', pause);
+    document.addEventListener('pointerdown', pressOutside);
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('blur', pause);
       document.removeEventListener('visibilitychange', pause);
+      document.removeEventListener('pointerdown', pressOutside);
     };
   }, [phase, best]);
 
@@ -96,14 +105,25 @@ export function BosphorusDash() {
   const action = { ready: 'Start game', playing: 'Jump', paused: 'Resume', over: 'Try again' }[phase];
 
   return (
-    <div className="dash">
+    <div className="dash" ref={dash}>
       <button
         className="game-field"
         ref={field}
-        onClick={play}
+        // Jump as the finger lands rather than when it lifts.
+        onPointerDown={(event) => {
+          if (phase !== 'playing' || !event.isPrimary || event.button !== 0) return;
+          event.preventDefault();
+          play();
+        }}
+        // Starting waits for a full tap, so a scroll that begins here does not start a run.
+        // While playing, a click without a press (detail 0) comes from the keyboard.
+        onClick={(event) => {
+          if (phase !== 'playing' || event.detail === 0) play();
+        }}
         aria-label={phase === 'playing' ? 'Jump' : undefined}
-        onBlur={() => {
-          if (phase === 'playing') setPhase('paused');
+        onBlur={(event) => {
+          // Only a keyboard move to another control; a tap can blur the field in Safari.
+          if (phase === 'playing' && event.relatedTarget) setPhase('paused');
         }}
         onKeyDown={(event) => {
           if (event.key === 'Escape' && phase === 'playing') setPhase('paused');
@@ -183,7 +203,7 @@ export function BosphorusDash() {
         {phase !== 'playing' && (
           <span className="game-overlay">
             <strong>
-              {phase === 'over' ? 'Game over' : phase === 'paused' ? 'Paused' : 'Bosphorus Dash'}
+              {phase === 'over' ? 'Game over' : phase === 'paused' ? 'Paused' : 'King’s Run'}
             </strong>
             <span>
               <Play size={14} fill="currentColor" />
