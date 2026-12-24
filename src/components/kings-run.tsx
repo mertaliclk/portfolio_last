@@ -3,11 +3,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { canRender3d } from '@/lib/can-render-3d';
-import { advanceJump, clearance, takeoff } from '@/lib/jump';
+import { advanceJump, boneGap, boneHeight, catchesBone, hitsCrate, runSpeed, takeoff } from '@/lib/jump';
 
 type Phase = 'ready' | 'playing' | 'paused' | 'over';
 const highScoreKey = 'mac.dash.best';
-const initialRun = () => ({ height: 0, velocity: 0, crate: 450, distance: 0, score: 0 });
+const initialRun = () => ({
+  height: 0,
+  velocity: 0,
+  crate: 450,
+  bone: 450 + boneGap,
+  /** Counts down from 1 after a catch. */
+  treat: 0,
+  distance: 0,
+  score: 0,
+});
 
 export function KingsRun() {
   const [phase, setPhase] = useState<Phase>('ready');
@@ -16,6 +25,7 @@ export function KingsRun() {
   const run = useRef(initialRun());
   const king = useRef<SVGGElement>(null);
   const crate = useRef<SVGGElement>(null);
+  const bone = useRef<SVGPathElement>(null);
   const dock = useRef<SVGGElement>(null);
   const field = useRef<HTMLButtonElement>(null);
   const dash = useRef<HTMLDivElement>(null);
@@ -69,13 +79,22 @@ export function KingsRun() {
       const dt = Math.min(0.04, Math.max(0, (now - previous) / 1000));
       previous = now;
       const state = run.current;
-      const speed = Math.min(335, 165 + state.score * 10);
+      const speed = runSpeed(state.score);
       state.distance += speed * dt;
       state.crate -= speed * dt;
+      state.bone -= speed * dt;
+      state.treat = Math.max(0, state.treat - dt * 2.5);
       advanceJump(state, dt);
 
       if (state.crate < -20) {
         state.crate = 420 + Math.random() * 80;
+        if (state.bone < -20 && Math.random() < 0.7) state.bone = state.crate + boneGap;
+        state.score++;
+        setScore(state.score);
+      }
+      if (catchesBone(state.bone, state.height)) {
+        state.bone = -100;
+        state.treat = 1;
         state.score++;
         setScore(state.score);
       }
@@ -86,9 +105,10 @@ export function KingsRun() {
       king.current?.setAttribute('data-stride', stride);
       king.current?.setAttribute('transform', 'translate(62 ' + (130 - Math.round(bob)) + ')');
       crate.current?.setAttribute('transform', 'translate(' + Math.round(state.crate) + ' 112)');
+      bone.current?.setAttribute('transform', 'translate(' + Math.round(state.bone) + ' ' + (130 - boneHeight) + ')');
       dock.current?.setAttribute('transform', 'translate(-' + Math.floor(state.distance % 24) + ' 0)');
 
-      if (state.crate < 85 && state.crate > 53 && state.height < clearance) {
+      if (hitsCrate(state.crate, state.height)) {
         setPhase('over');
         if (state.score > best) {
           setBest(state.score);
@@ -213,6 +233,14 @@ export function KingsRun() {
             <path fill="#dd7d44" stroke="#372446" strokeWidth="2" d="M1 1h16v16H1z" />
             <path stroke="#ffcd7b" strokeWidth="2" d="m3 3 12 12m0-12L3 15" />
           </g>
+          <path
+            ref={bone}
+            transform="translate(670 84)"
+            fill="#fff4d6"
+            stroke="#39223c"
+            strokeWidth="1.5"
+            d="M-6-2h12v-3h4v3h2v4h-2v3H6V2H-6v3h-4V2h-2v-4h2v-3h4z"
+          />
           <g ref={king} transform="translate(62 130)" stroke="#39223c" strokeWidth="1.5" fill="#f3aa43">
             <path className="tail" d="M5-11H1v-3h-3v-3h-4v4h1v3h3v2h4v1h4Z" />
             <g fill="#bf6e34" className="far-paws">
@@ -246,7 +274,7 @@ export function KingsRun() {
         )}
       </button>
       <div className="game-caption">
-        <p>Jump with King! Tap or press Space.</p>
+        <p>Tap or press Space. Each bone is +1.</p>
         <div role="status">
           Score {score} · Best {best}
         </div>

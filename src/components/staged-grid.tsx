@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { canRender3d } from '@/lib/can-render-3d';
-import type { StagedProject } from '@/lib/project-stages';
+import type { LivingPicture } from '@/lib/living-picture';
 
-/** Plays a small 3D scene on every canvas[data-stage] inside. The illustrations stay until then. */
+/** Plays the drawing behind every canvas[data-stage] inside. The still drawings stay until then. */
 export function StagedGrid({ children }: { children: React.ReactNode }) {
   const grid = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -12,24 +12,34 @@ export function StagedGrid({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!canRender3d()) return;
     let left = false;
-    let stages: { dispose: () => void } | undefined;
+    let pictures: LivingPicture[] = [];
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         near.disconnect();
-        const cards = [...grid.current!.querySelectorAll<HTMLCanvasElement>('canvas[data-stage]')].map((canvas) => ({
-          slug: canvas.dataset.stage as StagedProject,
-          canvas,
-        }));
+        const canvases = [...grid.current!.querySelectorAll<HTMLCanvasElement>('canvas[data-stage]')];
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        import('@/lib/project-stages')
-          .then(({ createProjectStages }) => createProjectStages(cards, still))
+        Promise.all([import('@/lib/living-picture'), import('@/lib/card-paint')])
+          .then(([{ playPicture }, { cardPaint }]) =>
+            Promise.all(
+              canvases.map((canvas) =>
+                playPicture(canvas, {
+                  size: [1024, 512],
+                  images: { drawings: '/art/projects.webp', parts: '/art/card-parts.webp' },
+                  paint: cardPaint[canvas.dataset.stage!],
+                  follow: canvas.closest('a')!,
+                  rush: 0.7,
+                  still,
+                }),
+              ),
+            ),
+          )
           .then((created) => {
-            if (left) return created.dispose();
-            stages = created;
+            if (left) return created.forEach((picture) => picture.dispose());
+            pictures = created;
             setReady(true);
           })
-          .catch((error) => console.warn('3D cards unavailable', error));
+          .catch((error) => console.warn('Living cards unavailable', error));
       },
       { rootMargin: '500px' },
     );
@@ -37,7 +47,7 @@ export function StagedGrid({ children }: { children: React.ReactNode }) {
     return () => {
       left = true;
       near.disconnect();
-      stages?.dispose();
+      pictures.forEach((picture) => picture.dispose());
     };
   }, []);
 

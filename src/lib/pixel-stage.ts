@@ -3,9 +3,6 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
-/** Shared by every material that lights up after dark. 0 is day, 1 is night. */
-export const night = { value: 0 };
-
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const files = new Map<string, Promise<GLTF>>();
 
@@ -20,26 +17,8 @@ export function loadGltf(name: string) {
   return file;
 }
 
-/** Turns the dark window texels of a painted building into lamps at night. */
-function lightWindows(material: THREE.MeshLambertMaterial) {
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.night = night;
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float night;')
-      .replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
-        vec3 paint = sampledDiffuseColor.rgb;
-        // Dark but neither roof red nor dome blue
-        float pane = 1. - smoothstep(.07, .16, dot(paint, vec3(.3, .6, .1)));
-        pane *= step(paint.r, paint.g * 3. + .01) * step(paint.b, paint.r * 1.7 + .012);
-        totalEmissiveRadiance += vec3(1.25, .62, .16) * pane * night;`,
-      );
-  };
-}
-
 /** Loads a model standing on y = 0, centred, and scaled to the given height. */
-export async function loadModel(name: string, height: number, windows = false) {
+export async function loadModel(name: string, height: number) {
   const { scene } = await loadGltf(name);
   const model = clone(scene);
   // Skinned models are measured through their bones.
@@ -49,7 +28,6 @@ export async function loadModel(name: string, height: number, windows = false) {
     const { map } = node.material as THREE.MeshStandardMaterial;
     if (map) map.magFilter = THREE.NearestFilter;
     const material = new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide });
-    if (windows) lightWindows(material);
     node.material = material;
     node.castShadow = node.receiveShadow = true;
   });
@@ -62,8 +40,8 @@ export async function loadModel(name: string, height: number, windows = false) {
 }
 
 /**
- * Draws a scene at a fraction of its display size, inks the silhouettes and limits the
- * palette, so live models sit next to the pixel illustrations. CSS enlarges the canvas.
+ * Draws a scene in whole pixels of a chosen size and inks the silhouettes, so live models
+ * sit next to the pixel illustrations. CSS fits the canvas to the page.
  */
 export class PixelStage {
   readonly renderer: THREE.WebGLRenderer;
@@ -84,10 +62,6 @@ export class PixelStage {
       float near(ivec2 p) {
         return 1. - texelFetch(depth, clamp(p, ivec2(0), textureSize(depth, 0) - 1), 0).r;
       }
-      float bayer(ivec2 p) {
-        int x = p.x & 3, y = (p.x ^ p.y) & 3;
-        return float((y & 1) << 3 | (x & 1) << 2 | (y & 2) | (x & 2) >> 1) / 16. - .47;
-      }
       void main() {
         ivec2 p = ivec2(gl_FragCoord.xy);
         gl_FragColor = vec4(texelFetch(picture, p, 0).rgb, 1.);
@@ -100,7 +74,6 @@ export class PixelStage {
         // Distant outlines fade like the haze in the illustrations.
         float ink = smoothstep(.1, .2, bend / max(here, 1e-5)) * mix(.12, 1., smoothstep(.008, .035, here));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(.3, .28, .45), ink);
-        gl_FragColor.rgb = floor(gl_FragColor.rgb * 32. + .5 + bayer(p) * .3) / 32.;
       }`,
     depthTest: false,
     depthWrite: false,
