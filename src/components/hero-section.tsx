@@ -5,14 +5,14 @@ import { RoleTicker } from '@/components/role-ticker';
 export function HeroSection() {
   return (
     <section id="home" className="hero" aria-label="Introduction">
-      <div className="scene scene-frame">
+      <div className="scene">
+        <BosphorusScene />
         <div className="weather" aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
             <i key={i} />
           ))}
         </div>
       </div>
-      <BosphorusScene />
       <div className="wrap intro">
         <p className="greeting">
           <span aria-hidden="true">👋</span> Hey, I’m

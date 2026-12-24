@@ -2,64 +2,69 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
-import type { Bosphorus } from '@/lib/bosphorus';
 import { canRender3d } from '@/lib/can-render-3d';
+import type { LivingPicture } from '@/lib/living-picture';
 
-/** Brings the hero illustration to life. The picture stays in place until the scene is ready. */
+/** Brings the hero drawing to life. The still drawing underneath stays until the canvas is ready. */
 export function BosphorusScene() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const world = useRef<Bosphorus | null>(null);
+  const picture = useRef<LivingPicture | null>(null);
   const [ready, setReady] = useState(false);
-  const [spot, setSpot] = useState<React.CSSProperties>();
   const { resolvedTheme } = useTheme();
-  const dark = resolvedTheme === 'dark';
+  const night = resolvedTheme === 'dark' ? 1 : 0;
 
   useEffect(() => {
     if (!canRender3d()) return;
     let left = false;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    import('@/lib/bosphorus')
-      .then(({ createBosphorus }) =>
-        createBosphorus(canvas.current!, {
-          dark: document.documentElement.classList.contains('dark'),
-          still,
-          onKing: ({ x, y, width, height }) => setSpot({ left: x, top: y, width, height }),
+    const isNight = () => (document.documentElement.classList.contains('dark') ? 1 : 0);
+    Promise.all([import('@/lib/living-picture'), import('@/lib/hero-paint')])
+      .then(([{ playPicture }, { heroPaint }]) =>
+        playPicture(canvas.current!, {
+          size: [1859, 846],
+          images: {
+            dayArt: '/art/day.webp',
+            nightArt: '/art/night.webp',
+            partsDay: '/art/parts-day.webp',
+            partsNight: '/art/parts-night.webp',
+            map: '/art/hero-map.webp',
+          },
+          paint: heroPaint,
+          still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          mood: { night: isNight() },
         }),
       )
-      .then((scene) => {
-        if (left) return scene.dispose();
-        world.current = scene;
-        scene.setDark(document.documentElement.classList.contains('dark'));
+      .then((created) => {
+        if (left) return created.dispose();
+        picture.current = created;
+        created.set({ night: isNight() });
         setReady(true);
       })
-      // The illustration is still there, so a failed download needs no message.
-      .catch((error) => console.warn('3D scene unavailable', error));
+      // The drawing is still there, so a failed download needs no message.
+      .catch((error) => console.warn('Living drawing unavailable', error));
     return () => {
       left = true;
-      world.current?.dispose();
-      world.current = null;
+      picture.current?.dispose();
+      picture.current = null;
     };
   }, []);
 
-  useEffect(() => world.current?.setDark(dark), [dark]);
+  useEffect(() => picture.current?.set({ night }), [night]);
 
+  const call = (lively: number) => () => picture.current?.set({ lively });
   return (
     <>
-      <div className="living-scene" data-ready={ready} aria-hidden="true">
-        <canvas ref={canvas} />
-      </div>
-      <div className={ready ? 'king-layer' : 'king-layer scene-frame'}>
-        <a
-          className="king-link"
-          href="#demos"
-          aria-label="Play King’s Run"
-          style={ready ? spot : undefined}
-          onPointerEnter={() => world.current?.greet()}
-          onFocus={() => world.current?.greet()}
-        >
-          <span>Play with King</span>
-        </a>
-      </div>
+      <canvas className="living-art" ref={canvas} data-ready={ready} aria-hidden="true" />
+      <a
+        className="king-link"
+        href="#demos"
+        aria-label="Play King’s Run"
+        onPointerEnter={call(1)}
+        onFocus={call(1)}
+        onPointerLeave={call(0)}
+        onBlur={call(0)}
+      >
+        <span>Play with King</span>
+      </a>
     </>
   );
 }

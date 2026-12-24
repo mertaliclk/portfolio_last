@@ -1,5 +1,5 @@
 @media (min-width: 2050px) {
-  .scene-frame { width: 2050px; right: 50%; transform: translateX(50%); }
+  .scene { width: 2050px; right: 50%; transform: translateX(50%); }
   .hero { max-width: 2050px; margin-inline: auto; }
   .intro { padding-bottom: 385px; }
 }
@@ -14,8 +14,7 @@
   .top-links { gap: 22px; }
   .top-links a { font-size: 15px; }
   .intro h1 { font-size: 7.2vw; }
-  .scene-frame { height: auto; aspect-ratio: 1859/846; }
-  .scene { mask-image: linear-gradient(transparent,black 12%); }
+  .scene { height: auto; aspect-ratio: 1859/846; mask-image: linear-gradient(transparent,black 12%); }
   .intro .bio { max-width: 46vw; }
   .project-text h3 { font-size: 21px; }
   .project-text p { font-size: 15px; }
@@ -37,8 +36,7 @@
   .top-social { display: none; }
   .utilities .action { margin-left: 5px; padding: 0 12px; min-height: 40px; font-size: 14px; gap: 5px; }
   .menu-toggle { margin-left: 8px; margin-right: -7px; }
-  .scene-frame { width: 190%; }
-  .scene { mask-image: linear-gradient(transparent 1%,black 25%); }
+  .scene { width: 190%; mask-image: linear-gradient(transparent 1%,black 25%); }
   .intro { padding-block: 40px 68vw; }
   .intro h1 { font-size: min(12.85vw,78px); margin: .06em 0 .105em -.04em; }
   .intro .bio { max-width: 26em; font-size: clamp(16px, 3.95vw, 19px); }

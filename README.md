@@ -38,9 +38,13 @@ GitHub Actions deploys the export when changes reach `main`. The paths assume th
 - [Playground](src/components/demos-section.tsx) loads experiments when opened. In [King’s Run](src/components/kings-run.tsx), tap or press Space to jump and press Escape to pause. The best score and theme stay in the browser.
 - [Theme styles](src/app/globals.css) and [breakpoints](src/app/responsive.css) control the layout. The clickable area over King is positioned relative to the scene in both themes.
 
-## 3D scenes
+## Living drawings
 
-The [Bosphorus](src/lib/bosphorus.ts), the [project cards](src/lib/project-stages.ts) and [King’s Run](src/lib/kings-run-3d.ts) are three.js scenes built around models generated with [Tripo](https://www.tripo3d.ai/) and stored in `public/models/`. [PixelStage](src/lib/pixel-stage.ts) draws them at low resolution with inked outlines so they match the illustrations. The illustrations load first and stay in place without WebGL 2, with data saving on, or when a download fails. Visitors who prefer reduced motion get a still frame.
+The hero and the project cards are the original illustrations, animated by a small WebGL shader. [living-picture.ts](src/lib/living-picture.ts) runs it at the pixel size of the drawing and only ever moves whole pixels, so the art stays as sharp as the file. [hero-paint.ts](src/lib/hero-paint.ts) and [card-paint.ts](src/lib/card-paint.ts) describe the motion. `public/art/hero-map.webp` stores the layers of the hero, and the `parts` files hold what moves plus the scenery behind it; redraw them together with the illustration.
+
+[King’s Run](src/lib/kings-run-3d.ts) is a three.js scene. King and the bones were generated with [Tripo](https://www.tripo3d.ai/) and live in `public/models`; the skyline is cut from the hero drawing. After changing speeds or distances, run `node scripts/check-jump.mjs` (Node 22.18 or newer) to confirm that every bone can still be caught.
+
+Visitors without WebGL 2 or with data saving on see the still drawings, and reduced motion shows a single frame.
 
 ## License
 
