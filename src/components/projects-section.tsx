@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PixelIcon } from '@/components/pixel-icons';
+import { StagedGrid } from '@/components/staged-grid';
 import { projects } from '@/data/projects';
 
 const selected = [
@@ -35,12 +36,14 @@ export function ProjectsSection() {
           All projects <ArrowRight size={18} />
         </Link>
       </div>
-      <div className="selected-grid">
+      <StagedGrid>
         {selected.map(({ slug, title, summary }) => {
           const project = projects.find((item) => item.slug === slug)!;
           return (
             <Link key={slug} className="project-tile" prefetch={false} href={'/projects/' + slug + '/'}>
-              <div className="project-art" aria-hidden="true" />
+              <div className="project-art" aria-hidden="true">
+                <canvas data-stage={slug} />
+              </div>
               <div className="project-text">
                 <h3>
                   {title}
@@ -56,7 +59,7 @@ export function ProjectsSection() {
             </Link>
           );
         })}
-      </div>
+      </StagedGrid>
     </section>
   );
 }

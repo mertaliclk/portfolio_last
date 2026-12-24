@@ -1,19 +1,18 @@
 import { ArrowDown, ChevronRight, FileText } from 'lucide-react';
+import { BosphorusScene } from '@/components/bosphorus-scene';
 import { RoleTicker } from '@/components/role-ticker';
 
 export function HeroSection() {
   return (
     <section id="home" className="hero" aria-label="Introduction">
-      <div className="scene">
+      <div className="scene scene-frame">
         <div className="weather" aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
             <i key={i} />
           ))}
         </div>
-        <a className="king-link" href="#demos" aria-label="Play King’s Run">
-          <span>Play with King</span>
-        </a>
       </div>
+      <BosphorusScene />
       <div className="wrap intro">
         <p className="greeting">
           <span aria-hidden="true">👋</span> Hey, I’m
