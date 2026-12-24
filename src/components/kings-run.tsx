@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { canRender3d } from '@/lib/can-render-3d';
 import { advanceJump, clearance, takeoff } from '@/lib/jump';
 
 type Phase = 'ready' | 'playing' | 'paused' | 'over';
@@ -18,6 +19,8 @@ export function KingsRun() {
   const dock = useRef<SVGGElement>(null);
   const field = useRef<HTMLButtonElement>(null);
   const dash = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [staged, setStaged] = useState(false);
 
   useEffect(() => {
     try {
@@ -26,6 +29,35 @@ export function KingsRun() {
     } catch {
       /* Storage is optional. */
     }
+  }, []);
+
+  // The drawing below stays playable until the 3D view is ready, or if it never is.
+  useEffect(() => {
+    if (!canRender3d()) return;
+    let left = false;
+    let view: { dispose: () => void } | undefined;
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        import('@/lib/kings-run-3d')
+          .then(({ createKingsRun }) => createKingsRun(canvas.current!, () => run.current, still))
+          .then((created) => {
+            if (left) return created.dispose();
+            view = created;
+            setStaged(true);
+          })
+          .catch((error) => console.warn('3D game unavailable', error));
+      },
+      { rootMargin: '500px' },
+    );
+    near.observe(field.current!);
+    return () => {
+      left = true;
+      near.disconnect();
+      view?.dispose();
+    };
   }, []);
 
   useEffect(() => {
@@ -200,6 +232,7 @@ export function KingsRun() {
             </g>
           </g>
         </svg>
+        <canvas ref={canvas} data-ready={staged} aria-hidden="true" />
         {phase !== 'playing' && (
           <span className="game-overlay">
             <strong>

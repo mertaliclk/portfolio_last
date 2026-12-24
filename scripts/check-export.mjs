@@ -20,6 +20,13 @@ function collect(folder) {
 collect(output);
 for (const route of ['/', '/projects', '/blog']) assert(pages.has(route), 'Missing ' + route);
 const targets = new Set(['/art/day.webp', '/art/night.webp', '/art/projects.webp', '/resume.pdf']);
+// 3D models are requested by name at run time, so no page links to them.
+for (const file of readdirSync('src/lib').filter((name) => name.endsWith('.ts'))) {
+  for (const [, name] of readFileSync(join('src/lib', file), 'utf8').matchAll(/load(?:Model|Gltf)\('([\w-]+)'/g)) {
+    targets.add('/models/' + name + '.glb');
+  }
+}
+assert([...targets].some((path) => path.endsWith('.glb')), 'No 3D models found in src/lib');
 for (const [route, html] of pages) {
   const page = new URL(route === '/' ? '/' : route + '/', site);
   assert.match(html, /<h1[ >]/, 'Missing title on ' + route);

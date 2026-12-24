@@ -38,6 +38,10 @@ GitHub Actions deploys the export when changes reach `main`. The paths assume th
 - [Playground](src/components/demos-section.tsx) loads experiments when opened. In [King’s Run](src/components/kings-run.tsx), tap or press Space to jump and press Escape to pause. The best score and theme stay in the browser.
 - [Theme styles](src/app/globals.css) and [breakpoints](src/app/responsive.css) control the layout. The clickable area over King is positioned relative to the scene in both themes.
 
+## 3D scenes
+
+The [Bosphorus](src/lib/bosphorus.ts), the [project cards](src/lib/project-stages.ts) and [King’s Run](src/lib/kings-run-3d.ts) are three.js scenes built around models generated with [Tripo](https://www.tripo3d.ai/) and stored in `public/models/`. [PixelStage](src/lib/pixel-stage.ts) draws them at low resolution with inked outlines so they match the illustrations. The illustrations load first and stay in place without WebGL 2, with data saving on, or when a download fails. Visitors who prefer reduced motion get a still frame.
+
 ## License
 
 The project retains its original MIT license notice.
