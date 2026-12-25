@@ -4,6 +4,7 @@ export interface ExperienceItem {
   description: string;
 }
 
+// Newest first. The career path walks both lists from the end; a new entry needs a building in public/art/career-*.webp.
 export const experienceData: ExperienceItem[] = [
   {
     year: '2025 – Present',

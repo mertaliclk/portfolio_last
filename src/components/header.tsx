@@ -1,11 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { CommandMenu } from '@/components/command-menu';
+import { PageLink } from '@/components/page-link';
 import { Wordmark } from '@/components/pixel-icons';
+import { SoundToggle } from '@/components/sound-toggle';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { socialLinks } from '@/data/social-links';
 
@@ -21,7 +23,6 @@ export function Header() {
   const destination = useRef<string | null>(null);
   const path = usePathname();
   const home = path === '/';
-  const base = home ? '' : '/';
 
   useEffect(() => {
     if (!home) return;
@@ -40,17 +41,17 @@ export function Header() {
   const links = (
     <>
       {sections.map(({ id, label }) => (
-        <a
+        <PageLink
           key={id}
-          href={base + '#' + id}
+          href={'/#' + id}
           aria-current={(home ? current === id : path.startsWith('/' + id)) ? 'location' : undefined}
         >
           {label}
-        </a>
+        </PageLink>
       ))}
-      <Link prefetch={false} href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>
+      <PageLink href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>
         Blog
-      </Link>
+      </PageLink>
     </>
   );
   const social = socialLinks.slice(0, 2).map(({ label, href, icon: Icon }) => (
@@ -70,18 +71,20 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="wrap mast">
-        <a className="brand" href={home ? '#home' : '/'} aria-label="MAÇ – Mert Ali Çelik home">
+        <PageLink className="brand" href="/" aria-label="MAÇ – Mert Ali Çelik home">
           <Wordmark />
-        </a>
+        </PageLink>
         <nav aria-label="Main" className="top-links">
           {links}
         </nav>
         <div className="utilities">
           <div className="top-social">{social}</div>
+          <CommandMenu />
+          <SoundToggle />
           <ThemeToggle />
-          <a href={base + '#contact'} className="action small-action">
+          <PageLink href="/#contact" className="action small-action">
             Let’s talk <ArrowUpRight size={17} />
-          </a>
+          </PageLink>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger className="menu-toggle icon-link" aria-label="Open menu">
               <Menu />
@@ -108,7 +111,8 @@ export function Header() {
               <nav
                 aria-label="Mobile"
                 className="drawer"
-                onClick={(event) => {
+                // Before the link itself acts: the page can only scroll once the menu is gone.
+                onClickCapture={(event) => {
                   const link = (event.target as Element).closest('a');
                   if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
                   if (home && link.hash) {
@@ -118,15 +122,18 @@ export function Header() {
                   setOpen(false);
                 }}
               >
-                <a href={home ? '#home' : '/'} aria-label="MAÇ – Mert Ali Çelik home">
+                <PageLink href="/" aria-label="MAÇ – Mert Ali Çelik home">
                   <Wordmark />
-                </a>
+                </PageLink>
                 {links}
-                <a href={base + '#contact'}>Contact</a>
+                <PageLink href="/#contact">Contact</PageLink>
                 <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
                   Résumé ↗
                 </a>
-                <div className="flex gap-2">{social}</div>
+                <div className="flex gap-2">
+                  {social}
+                  <SoundToggle />
+                </div>
               </nav>
             </SheetContent>
           </Sheet>

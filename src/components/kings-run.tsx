@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { canRender3d } from '@/lib/can-render-3d';
 import { advanceJump, boneGap, boneHeight, catchesBone, hitsCrate, runSpeed, takeoff } from '@/lib/jump';
+import { remember, useRemembered } from '@/lib/remember';
+import { play as sound } from '@/lib/sounds';
 
 type Phase = 'ready' | 'playing' | 'paused' | 'over';
 const highScoreKey = 'mac.dash.best';
@@ -20,7 +22,7 @@ const initialRun = () => ({
 
 export function KingsRun() {
   const [phase, setPhase] = useState<Phase>('ready');
-  const [best, setBest] = useState(0);
+  const best = Math.max(0, Number(useRemembered(highScoreKey)) || 0);
   const [score, setScore] = useState(0);
   const run = useRef(initialRun());
   const king = useRef<SVGGElement>(null);
@@ -32,18 +34,8 @@ export function KingsRun() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [staged, setStaged] = useState(false);
 
-  useEffect(() => {
-    try {
-      const value = Number(localStorage.getItem(highScoreKey));
-      if (Number.isSafeInteger(value) && value > 0) setBest(value);
-    } catch {
-      /* Storage is optional. */
-    }
-  }, []);
-
   // The drawing below stays playable until the 3D view is ready, or if it never is.
   useEffect(() => {
-    if (!canRender3d()) return;
     let left = false;
     let view: { dispose: () => void } | undefined;
     const near = new IntersectionObserver(
@@ -62,7 +54,7 @@ export function KingsRun() {
       },
       { rootMargin: '500px' },
     );
-    near.observe(field.current!);
+    canRender3d().then((can) => can && !left && near.observe(field.current!));
     return () => {
       left = true;
       near.disconnect();
@@ -95,6 +87,7 @@ export function KingsRun() {
       if (catchesBone(state.bone, state.height)) {
         state.bone = -100;
         state.treat = 1;
+        sound('bone');
         state.score++;
         setScore(state.score);
       }
@@ -110,14 +103,8 @@ export function KingsRun() {
 
       if (hitsCrate(state.crate, state.height)) {
         setPhase('over');
-        if (state.score > best) {
-          setBest(state.score);
-          try {
-            localStorage.setItem(highScoreKey, String(state.score));
-          } catch {
-            /* Session only. */
-          }
-        }
+        sound('crash');
+        if (state.score > best) remember(highScoreKey, String(state.score));
         return;
       }
       frame = requestAnimationFrame(tick);
@@ -151,13 +138,14 @@ export function KingsRun() {
       setPhase('playing');
     } else if (run.current.height === 0) {
       run.current.velocity = takeoff;
+      sound('jump');
     }
   }
 
   const action = { ready: 'Start game', playing: 'Jump', paused: 'Resume', over: 'Try again' }[phase];
 
   return (
-    <div className="dash" ref={dash}>
+    <div className="dash" id="kings-run" ref={dash}>
       <button
         className="game-field"
         ref={field}

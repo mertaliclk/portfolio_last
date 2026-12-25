@@ -1,13 +1,24 @@
+import { calm, type Sky } from '@/lib/sky';
+
 /**
  * Plays an illustration as a shader. The canvas has the pixel size of the drawing and every
  * effect moves whole drawing pixels, so the picture stays exactly as sharp as the original.
  */
-export type LivingPicture = { set: (values: Partial<Mood>) => void; dispose: () => void };
-type Mood = { night: number; lively: number };
+export type LivingPicture = {
+  set: (values: Partial<Mood>) => void;
+  /**
+   * Puts other drawings into the `shore…` samplers, or nothing for null, while `change` runs from
+   * 0 to 1. What was there before moves to the `past…` samplers.
+   */
+  swap: (images: Record<string, string | null>) => Promise<void>;
+  dispose: () => void;
+};
+type Mood = Sky & { night: number; lively: number };
 
 const head = `#version 300 es
 precision highp float; precision highp int;
-uniform vec2 size, pointer; uniform float time, night, lively, hop;
+uniform vec2 size, pointer;
+uniform float time, night, lively, hop, change, rain, snow, cloud, fog, storm, wind;
 out vec4 ink;
 float hash(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
 float bayer(vec2 q) {
@@ -20,18 +31,20 @@ bool inside(vec2 p, vec4 box) { return p.x >= box.x && p.y >= box.y && p.x < box
 vec4 pick(sampler2D art, vec2 p) { return texelFetch(art, ivec2(clamp(p, vec2(0.), vec2(textureSize(art, 0)) - 1.)), 0); }
 `;
 
-function load(url: string) {
-  const image = new Image();
-  image.src = url;
-  return image.decode().then(() => image);
+/** Decodes off the main thread. The label map must arrive byte for byte, so nothing converts it. */
+async function load(url: string | null) {
+  if (!url) return null;
+  const reply = await fetch(url);
+  if (!reply.ok) throw new Error(url + ' answered ' + reply.status);
+  return createImageBitmap(await reply.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
 }
 
 export async function playPicture(
   canvas: HTMLCanvasElement,
   options: {
     size: [number, number];
-    /** Sampler name to file. */
-    images: Record<string, string>;
+    /** Sampler name to file; null leaves it empty. */
+    images: Record<string, string | null>;
     /** GLSL that defines `vec3 paint(vec2 p)`, with p in drawing pixels from the top left. */
     paint: string;
     still: boolean;
@@ -70,38 +83,47 @@ export async function playPicture(
     gl.deleteShader(shader);
   }
   gl.linkProgram(program);
+  // Drivers can take a second over a large shader; asking too early would freeze the page.
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  while (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const reason = gl.getAttachedShaders(program)!.map((shader) => gl.getShaderInfoLog(shader)).join('\n');
     throw new Error('Picture shader: ' + reason);
   }
   gl.useProgram(program);
-  // The label map must arrive byte for byte.
-  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-  pictures.forEach((picture, unit) => {
-    gl.activeTexture(gl.TEXTURE0 + unit);
+  const at = (name: string) => gl.getUniformLocation(program, name);
+  const unit = Object.fromEntries(names.map((name, index) => [name, index]));
+  function show(name: string, picture: ImageBitmap | null) {
+    gl!.activeTexture(gl!.TEXTURE0 + unit[name]);
+    if (picture) gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, picture);
+    else gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, 1, 1, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, new Uint8Array(4));
+    picture?.close();
+    gl!.uniform1i(at(name), unit[name]);
+  }
+  names.forEach((name, index) => {
+    gl.activeTexture(gl.TEXTURE0 + index);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.uniform1i(gl.getUniformLocation(program, names[unit]), unit);
+    show(name, pictures[index]);
   });
-  const at = (name: string) => gl.getUniformLocation(program, name);
-  const slots = { time: at('time'), night: at('night'), lively: at('lively'), hop: at('hop'), pointer: at('pointer') };
   gl.uniform2f(at('size'), ...size);
   gl.viewport(0, 0, ...size);
 
-  const goal: Mood = { night: 0, lively: 0, ...options.mood };
-  const now = { ...goal, x: 0, y: 0 };
+  const goal: Mood = { ...calm, night: 0, lively: 0, ...options.mood };
+  const now = { ...goal, change: 1, hop: 0, time: 0 };
+  const levels = (Object.keys(now) as (keyof typeof now)[]).map((name) => [name, at(name)] as const);
+  const pointer = at('pointer');
+  const eye = { x: 0, y: 0 };
   const aim = { x: 0, y: 0 };
-  let seconds = 0;
   let hopped = -9;
+  let asked = 0;
   function draw() {
-    const jump = Math.min(1, Math.max(0, (seconds - hopped) / 0.5));
-    gl!.uniform1f(slots.time, seconds);
-    gl!.uniform1f(slots.night, now.night);
-    gl!.uniform1f(slots.lively, now.lively);
-    gl!.uniform1f(slots.hop, Math.sin(jump * Math.PI));
-    gl!.uniform2f(slots.pointer, now.x, now.y);
+    now.hop = Math.sin(Math.min(1, Math.max(0, (now.time - hopped) / 0.5)) * Math.PI);
+    for (const [name, slot] of levels) gl!.uniform1f(slot, now[name]);
+    gl!.uniform2f(pointer, eye.x, eye.y);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
   }
 
@@ -113,17 +135,22 @@ export async function playPicture(
     if (ms - last < 30) return;
     const dt = Math.min(0.1, (ms - last) / 1000);
     last = ms;
-    seconds += dt * (1 + now.lively * rush);
+    now.time += dt * (1 + now.lively * rush);
+    now.change = Math.min(1, now.change + dt / 1.2);
     const ease = 1 - Math.exp(-dt * 4);
     now.night += Math.sign(goal.night - now.night) * Math.min(Math.abs(goal.night - now.night), dt / dusk);
     now.lively += (goal.lively - now.lively) * ease;
-    now.x += (aim.x - now.x) * ease;
-    now.y += (aim.y - now.y) * ease;
+    eye.x += (aim.x - eye.x) * ease;
+    eye.y += (aim.y - eye.y) * ease;
+    // The weather turns slowly.
+    for (const kind of Object.keys(calm) as (keyof Sky)[]) now[kind] += (goal[kind] - now[kind]) * ease * 0.25;
     draw();
   };
   draw();
 
   const quiet = new AbortController();
+  // Phones may take the graphics card back; the still drawing underneath takes over.
+  canvas.addEventListener('webglcontextlost', () => (canvas.style.visibility = 'hidden'), { signal: quiet.signal });
   const sight = new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop);
@@ -148,22 +175,32 @@ export async function playPicture(
 
   return {
     set(values) {
-      if (values.lively && !goal.lively && seconds - hopped > 0.6) hopped = seconds;
+      if (values.lively && !goal.lively && now.time - hopped > 0.6) hopped = now.time;
       Object.assign(goal, values);
       if (still) {
         Object.assign(now, values);
         draw();
       }
     },
+    async swap(images) {
+      const turn = ++asked;
+      const fresh = await Promise.all(Object.values(images).map(load));
+      if (turn !== asked) return;
+      Object.keys(images).forEach((name, index) => {
+        const past = name.replace('shore', 'past');
+        [unit[name], unit[past]] = [unit[past], unit[name]];
+        gl.uniform1i(at(past), unit[past]);
+        show(name, fresh[index]);
+      });
+      now.change = still ? 1 : 0;
+      if (still) draw();
+    },
     dispose() {
+      asked++;
       cancelAnimationFrame(frame);
       sight.disconnect();
       quiet.abort();
-      gl.deleteProgram(program);
-      for (let unit = 0; unit < names.length; unit++) {
-        gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.deleteTexture(gl.getParameter(gl.TEXTURE_BINDING_2D));
-      }
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { PageLink } from '@/components/page-link';
 import type { BlogPost } from '@/data/blog-posts';
 import {
   ArrowRight,
@@ -39,11 +39,7 @@ function PostCard({ post }: { post: Summary }) {
   const featured = post.slug === 'how-king-jumps';
   const Icon = illustrations[post.slug as keyof typeof illustrations] ?? BookOpen;
   return (
-    <Link
-      className={featured ? 'blog-card lead-story' : 'blog-card'}
-      href={`/blog/${post.slug}/`}
-      prefetch={false}
-    >
+    <PageLink className={featured ? 'blog-card lead-story' : 'blog-card'} href={`/blog/${post.slug}/`}>
       {featured ? (
         <div className="story-art" />
       ) : (
@@ -70,7 +66,7 @@ function PostCard({ post }: { post: Summary }) {
         )}
       </div>
       {!featured && <ArrowUpRight className="story-arrow" aria-hidden="true" />}
-    </Link>
+    </PageLink>
   );
 }
 

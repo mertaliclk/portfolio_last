@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import type { SkyIcon as SkyName } from '@/lib/sky';
 
 export function Wordmark() {
   return (
@@ -63,6 +64,62 @@ export function PixelIcon({ name }: { name: keyof typeof sprites }) {
       shapeRendering="crispEdges"
     >
       {sprites[name]}
+    </svg>
+  );
+}
+
+const cloud = (
+  <>
+    <path fill="#f4f8fb" stroke="currentColor" d="M2.5 7.5h1v-1h2v-2h1v-1h4v1h1v2h1v1h1v3h-11z" />
+    <path fill="#b9cbd8" d="M3 9h10v1H3z" />
+  </>
+);
+const sun = (
+  <>
+    <path fill="#ffb545" stroke="currentColor" d="M5.5 6.5h1v-1h3v1h1v3h-1v1h-3v-1h-1z" />
+    <path fill="#ff933e" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h1v1H3zM12 3h1v1h-1zM3 12h1v1H3zM12 12h1v1h-1z" />
+  </>
+);
+const moon = (
+  <>
+    <path fill="#ffd27a" stroke="currentColor" d="M6.5 2.5h3v1h-1v1h-1v4h1v1h1v1h4v1h-1v1h-1v1h-5v-1h-2v-1h-1v-2h-1v-4h1v-2h1v-1h1z" />
+    <path fill="#ffd27a" d="M12 4h1v1h-1zM13 7h1v1h-1z" />
+  </>
+);
+const skies: Record<SkyName, React.ReactNode> = {
+  clear: sun,
+  some: (
+    <>
+      <path fill="#ffb545" stroke="currentColor" d="M8.5 3.5h1v-1h3v1h1v3h-1v1h-3v-1h-1z" />
+      <g transform="translate(0 3)">{cloud}</g>
+    </>
+  ),
+  cloud: <g transform="translate(0 1)">{cloud}</g>,
+  fog: <path fill="currentColor" d="M2 4h9v1H2zM5 7h9v1H5zM2 10h9v1H2zM5 13h9v1H5z" />,
+  rain: (
+    <>
+      <g transform="translate(0 -2)">{cloud}</g>
+      <path fill="#2f8fe0" d="M4 11h1v2H4zM8 10h1v2H8zM11 12h1v2h-1zM6 13h1v2H6z" />
+    </>
+  ),
+  snow: (
+    <>
+      <g transform="translate(0 -2)">{cloud}</g>
+      <path fill="#7fb9e6" d="M4 10h1v1H4zM8 11h1v1H8zM11 10h1v1h-1zM6 13h1v1H6zM10 13h1v1h-1z" />
+    </>
+  ),
+  storm: (
+    <>
+      <g transform="translate(0 -2)">{cloud}</g>
+      <path fill="#ffb01f" d="M8 9h2v2h1v1h-1v1H9v1H8v1H7v-3H6v-1h1v-1h1z" />
+    </>
+  ),
+};
+
+export function SkyIcon({ name, daylight }: { name: SkyName; daylight: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" width="28" height="28" fill="none" aria-hidden="true" shapeRendering="crispEdges">
+      {name === 'clear' && !daylight ? moon : skies[name]}
     </svg>
   );
 }

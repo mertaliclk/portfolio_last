@@ -6,6 +6,8 @@ export interface SocialLink {
   label: string;
 }
 
+export const email = 'mertali@alumni.sabanciuniv.edu';
+
 export const socialLinks: SocialLink[] = [
   { href: 'https://github.com/mertaliclk', icon: Github, label: 'GitHub' },
   { href: 'https://www.linkedin.com/in/mertaliclk/', icon: Linkedin, label: 'LinkedIn' },

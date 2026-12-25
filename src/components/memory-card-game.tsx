@@ -64,19 +64,6 @@ export function MemoryCardGame() {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [startTime, allMatched]);
 
-  // Save best score on win
-  useEffect(() => {
-    if (allMatched && moves > 0) {
-      setBestScores(prev => {
-        const current = prev[difficulty];
-        if (current === null || moves < current) {
-          return { ...prev, [difficulty]: moves };
-        }
-        return prev;
-      });
-    }
-  }, [allMatched, moves, difficulty]);
-
   const handleFlip = useCallback((id: number) => {
     if (lockRef.current) return;
     const card = cards.find(c => c.id === id);
@@ -103,6 +90,10 @@ export function MemoryCardGame() {
           ));
           setFlippedIds([]);
           lockRef.current = false;
+          if (cards.every(c => c.matched || c.id === first || c.id === second)) {
+            const total = moves + 1;
+            setBestScores(prev => ({ ...prev, [difficulty]: Math.min(prev[difficulty] ?? total, total) }));
+          }
         }, 400);
       } else {
         // No match — flip back
@@ -115,7 +106,7 @@ export function MemoryCardGame() {
         }, 800);
       }
     }
-  }, [cards, flippedIds, startTime]);
+  }, [cards, flippedIds, startTime, moves, difficulty]);
 
   const reset = useCallback((diff?: Difficulty) => {
     const d = diff || difficulty;

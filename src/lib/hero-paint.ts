@@ -1,10 +1,13 @@
 /**
- * The Bosphorus drawing in motion. `map` holds the layers: red is water (85), foreground (170)
+ * The view from the cliff in motion. `map` holds the layers: red is water (85), foreground (170)
  * or King (255); green is how much the wind moves a pixel; blue is how close it is.
- * `parts*` hold the ferry, gulls and leaves, plus the scenery that was hidden behind them.
+ * `parts*` hold the ferry, gulls and leaves, plus the scenery that was hidden behind the ferry.
+ * `puffs` has the clouds, two rows of cells that are three pixels wide.
+ * `shore*` cover everything above the waterline with another place; `past*` is the place before.
  */
 export const heroPaint = `
 const vec4 FERRY = vec4(380., 588., 460., 190.);
+const float WATERLINE = 641.;
 float label(vec2 p) { return pick(map, p).r * 255.; }
 
 // Each drawing pixel turns to night at its own moment, like dithered dusk.
@@ -14,31 +17,123 @@ vec3 hour(vec4 day, vec4 dark, vec2 p) {
   float dusk = 4. * night * (1. - night);
   return mix(color, color * vec3(1.12, .74, .72) + vec3(.16, .03, .05), dusk * .75);
 }
-vec3 art(vec2 p) { return hour(pick(dayArt, p), pick(nightArt, p), p); }
 vec4 part(vec2 q) {
   vec4 day = pick(partsDay, q), dark = pick(partsNight, q);
   return vec4(hour(day, dark, q), night < .5 ? day.a : dark.a);
 }
 
-// Whether one of the still gulls covers this pixel or touches it.
-bool drawn(vec2 p, vec4 box, float column) {
-  vec2 q = p - box.xy;
-  if (!inside(q, vec4(-2., -2., box.zw + 4.))) return false;
-  for (float i = 0.; i < 9.; i++) {
-    vec2 r = q + (vec2(mod(i, 3.), floor(i / 3.)) - 1.) * 2.;
-    if (inside(r, vec4(0., 0., box.zw)) && max(pick(partsDay, r + vec2(column, 430.)).a, pick(partsNight, r + vec2(column, 430.)).a) > .5) return true;
+// What stands behind the ferry, at the chosen place. A new place arrives block by block.
+vec4 behind(sampler2D art, sampler2D parts, sampler2D shore, sampler2D past, vec2 p) {
+  if (p.y < WATERLINE) {
+    vec4 far = hash(floor(p / 12.)) < change ? pick(shore, p) : pick(past, p);
+    if (far.a > .5) return far;
   }
-  return false;
+  return inside(p, FERRY) ? pick(parts, p - FERRY.xy) : pick(art, p);
+}
+vec4 day(vec2 p) { return behind(dayArt, partsDay, shoreDay, pastDay, p); }
+vec4 dark(vec2 p) { return behind(nightArt, partsNight, shoreNight, pastNight, p); }
+vec3 scenery(vec2 p) { return hour(day(p), dark(p), p); }
+
+float noise(vec2 p) {
+  vec2 cell = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(cell), hash(cell + vec2(1., 0.)), f.x), mix(hash(cell + vec2(0., 1.)), hash(cell + 1.), f.x), f.y);
 }
 
-// Things that travel leave the clean scenery behind.
-vec3 scenery(vec2 p) {
-  if (inside(p, FERRY)) return part(p - FERRY.xy).rgb;
-  if (inside(p, vec4(1095., 196., 170., 114.)) && (drawn(p, vec4(1152., 202., 68., 34.), 0.) || drawn(p, vec4(1218., 230., 38., 24.), 72.) || drawn(p, vec4(1100., 276., 56., 28.), 144.))) return art(p - vec2(78., 0.));
-  if (inside(p, vec4(1594., 256., 42., 34.))) return part(p - vec2(1594., 256.) + vec2(0., 384.)).rgb;
-  if (inside(p, vec4(1546., 318., 46., 36.))) return part(p - vec2(1546., 318.) + vec2(50., 384.)).rgb;
-  if (inside(p, vec4(1614., 344., 42., 32.))) return part(p - vec2(1614., 344.) + vec2(100., 384.)).rgb;
-  return art(p);
+// Two rows of drawn clouds pass by. More of them join as the sky fills up.
+void clouds(inout vec3 color, vec2 p) {
+  float heavy = max(rain, snow * .6);
+  vec3 lit = mix(mix(vec3(.99, .99, .97), vec3(.8, .86, .9), heavy), vec3(.35, .32, .62), night);
+  vec3 shade = mix(mix(vec3(.76, .87, .95), vec3(.58, .67, .75), heavy), vec3(.17, .16, .4), night);
+  for (float row = 1.; row >= 0.; row--) {
+    vec2 cell = floor(vec2(p.x + floor(time * (7. - row * 4.)), p.y) / 3.);
+    vec4 puff = pick(puffs, vec2(mod(cell.x, 1024.), cell.y + row * 110.));
+    // The alpha of a cloud tells how much open sky it leaves.
+    if (puff.a > 1. - cloud + (bayer(cell) - .5) * .09 && puff.a > .01) color = mix(shade, lit, puff.r);
+  }
+}
+
+// The light under a covered sky.
+void overcast(inout vec3 color, float far) {
+  float gloom = max(max(cloud * .5, rain * .8), max(snow * .6, fog * .7));
+  // Lit windows and street lamps keep their glow.
+  gloom *= 1. - night * .8 * smoothstep(.02, .2, color.r - color.b);
+  float grey = dot(color, vec3(.3, .55, .15));
+  color = mix(color, grey * mix(vec3(.95, 1.01, 1.05), vec3(.8, .86, 1.25), night), gloom * mix(.34, .95, far));
+  color *= 1. - gloom * mix(.1 + far * .08, .22, night);
+}
+
+// Banks of mist in flat steps between the cliff and the far shore.
+void mist(inout vec3 color, vec2 p, float kind) {
+  if (kind > 120.) return;
+  vec2 at = vec2(p.x * .0032 - time * .03, p.y * .012 + time * .01);
+  float veil = fog * smoothstep(250., 600., p.y) * (kind > 60. ? .75 : 1.) * (.6 + .5 * noise(at) + .25 * noise(at * 2.3));
+  veil = floor(veil * 7. + bayer(p)) / 7.;
+  color = mix(color, mix(vec3(.88, .94, .96), vec3(.24, .26, .5), night), clamp(veil, 0., .88));
+}
+
+// Slanted streaks in three depths.
+void downpour(inout vec3 color, vec2 p, float kind) {
+  vec3 water = mix(vec3(.93, .98, 1.), vec3(.62, .7, 1.), night);
+  for (float i = 0.; i < 3.; i++) {
+    float wide = 9. + i * 8., tall = 70. + i * 46.;
+    float x = p.x + floor(p.y * (.1 + wind * .3)) + i * 37.;
+    float column = floor(x / wide), y = p.y / tall - time * (3.4 + i * .5) - hash(vec2(column, i)) * 9.;
+    if (hash(vec2(column + i * 31., floor(y))) < rain * .3 && mod(x, wide) < 1. + step(1.5, i) && fract(y) > .72) color = mix(color, water, .34 + i * .13);
+  }
+  // Rings on the water, splashes on the ground.
+  if (kind > 60.) {
+    vec2 cell = floor(p / vec2(26., 9.)), q = p - (cell + .5) * vec2(26., 9.);
+    float beat = time * 1.7 + hash(cell) * 9., t = fract(beat);
+    if (hash(cell + floor(beat) * .7) < rain * .36) {
+      bool ring = kind < 120. && abs(q.y) < 1. && abs(abs(q.x) - floor(t * 10.)) < 2.;
+      bool splash = kind > 120. && p.y > 660. && t < .4 && abs(abs(q.x) - floor(t * 9.)) < 1. && abs(q.y + floor(t * 10.)) < 1.;
+      if (ring || splash) color = mix(color, water, .75 * (1. - t));
+    }
+  }
+}
+
+void flakes(inout vec3 color, vec2 p) {
+  for (float i = 0.; i < 4.; i++) {
+    float wide = 34. + i * 17.;
+    vec2 q = p + vec2(p.y * wind * .9 + time * 9., -time * (34. + i * 17.));
+    q.x += sin(time * .8 + floor(q.y / wide) * 2.4) * 9.;
+    vec2 cell = floor(q / wide), at = q - cell * wide;
+    vec2 spot = floor(vec2(hash(cell + i * 13.), hash(cell + 40. + i)) * (wide - 6.));
+    float big = 2. + floor(i * .8);
+    if (hash(cell + 70. + i) < snow * .8 && inside(at, vec4(spot, big, big))) color = mix(vec3(1.), vec3(.8, .85, 1.), night);
+  }
+}
+
+// Snow settles where the ground, the leaves and the two friends face the sky.
+void settle(inout vec3 color, vec2 p, float kind) {
+  if (kind < 120.) return;
+  float deep = snow * 7. * (.55 + .9 * noise(p * .11));
+  float above = 99.;
+  for (float i = 1.; i < 7.; i++) if (label(p - vec2(0., i)) < 120.) { above = i; break; }
+  bool ground = p.y > 640. && kind < 200. && color.g > color.r * .82 && color.g > color.b * 1.12;
+  float powder = noise(p * vec2(.05, .16)) * .7 + noise(p * vec2(.21, .5)) * .3;
+  if (above < deep || (ground && powder + (bayer(p) - .5) * .16 > 1. - snow * .52)) {
+    color = mix(color, mix(vec3(.96, .99, 1.), vec3(.55, .62, .92), night), above < deep - 1. || ground ? .94 : .6);
+  }
+}
+
+// Straight pieces between random points.
+float crook(float y, float seed, float piece, float reach) {
+  float n = floor(y / piece);
+  return (mix(hash(vec2(n, seed)), hash(vec2(n + 1., seed)), fract(y / piece)) - .5) * reach;
+}
+
+// One soft flash and a bolt, never more often than every nine seconds.
+void lightning(inout vec3 color, vec2 p, float kind) {
+  float round9 = floor(time / 9.), t = fract(time / 9.) * 9.;
+  float flash = storm * step(.3, hash(vec2(round9, 4.))) * smoothstep(.55, 0., t);
+  if (flash <= 0.) return;
+  float x = 300. + hash(vec2(round9, 1.)) * 900. + crook(p.y, round9, 52., 110.) + crook(p.y, round9 + 5., 17., 30.);
+  float arm = x + (p.y - 330.) * 1.1 + crook(p.y, round9 + 9., 21., 34.);
+  bool bolt = p.y < 560. && abs(p.x - x) < (p.y < 330. ? 2.6 : 1.6);
+  if (kind < 60. && (bolt || (p.y > 330. && p.y < 450. && abs(p.x - arm) < 1.3))) color = vec3(1., .98, .9);
+  else color = mix(color, vec3(.86, .88, 1.), flash * (kind < 60. ? .42 : .16));
 }
 
 void over(inout vec3 color, vec4 top) { if (top.a > .5) color = top.rgb; }
@@ -74,7 +169,7 @@ vec3 paint(vec2 screen) {
   // A breeze runs through leaves, bushes and flowers.
   float gust = .65 + .35 * sin(time * .5 + p.x * .004);
   vec2 sway = vec2(sin(time * 1.5 + p.x * .021 + p.y * .013), cos(time * 1.9 + p.x * .017 - p.y * .02) * .6);
-  p += round(here.g * gust * sway * 4.);
+  p += round(here.g * gust * sway * (2.6 + wind * 5.6));
 
   // King breathes, pants, looks around and wags his tail.
   float glad = max(lively, smoothstep(.55, .8, sin(time * .45)));
@@ -100,13 +195,13 @@ vec3 paint(vec2 screen) {
   bool water = kind > 60. && kind < 120.;
   if (water && !(p.y > 746. && p.x < 770.)) {
     float close = (p.y - 640.) / 205.;
-    p.x += round(sin(p.y * .55 + time * 1.7) * (.7 + close * 2.6) + sin(p.y * .19 - time * .9) * 1.4);
+    p.x += round(sin(p.y * .55 + time * 1.7) * (.4 + wind * 1.2 + close * 2.6) + sin(p.y * .19 - time * .9) * 1.4);
     if (label(p) < 60. || label(p) > 120.) p = screen;
   }
   // High wisps of cloud drift across the empty sky.
   bool sky = kind < 60. && p.y < 112. && p.x < 1235.;
   vec2 drift = sky ? vec2(mod(p.x + floor(time * 5.), 1235.), p.y) : p;
-  vec3 color = shade * (sky ? hour(pick(dayArt, label(drift) > 60. ? p : drift), pick(nightArt, p), p) : scenery(p));
+  vec3 color = shade * (sky ? hour(day(label(drift) > 60. ? p : drift), dark(p), p) : scenery(p));
   float bright = min(color.r, min(color.g, color.b));
 
   if (kind < 60.) {
@@ -124,12 +219,14 @@ vec3 paint(vec2 screen) {
       color *= mood > .86 ? vec3(.34, .3, .5) : vec3(1.);
     }
   }
+  if (kind < 60. && p.y < 330. && cloud > .1) clouds(color, p);
+  overcast(color, kind < 60. ? 1. : kind < 120. ? .7 : .2);
   if (water) {
     // Sunlight and moonlight break on the waves.
     vec2 cell = floor(vec2(p.x / 15. + hash(vec2(floor(p.y / 2.), 1.)) * 7., p.y / 2.));
     float spark = hash(cell + floor(time * 2.2 + hash(cell) * 6.) * .37);
     float lane = mix(near(p, vec2(420., 720.), vec2(430., 130.)), near(p, vec2(560., 730.), vec2(330., 120.)), night);
-    if (spark > .996 - lane * .022 && fract(p.x / 15. + hash(vec2(floor(p.y / 2.), 1.)) * 7.) < .25 + hash(cell + 3.) * .5) color = mix(color, mix(vec3(.93, 1., 1.), vec3(1., .82, .42), night), .8);
+    if (spark > .996 - lane * .022 * (1. - .7 * cloud) && fract(p.x / 15. + hash(vec2(floor(p.y / 2.), 1.)) * 7.) < .25 + hash(cell + 3.) * .5) color = mix(color, mix(vec3(.93, 1., 1.), vec3(1., .82, .42), night), .8);
   }
 
   // The ferry crosses behind the bushes, the cliff and Mert.
@@ -157,6 +254,11 @@ vec3 paint(vec2 screen) {
     if (line > floor(typed) || (line == floor(typed) && across > fract(typed))) color = mix(vec3(.13, .14, .24), vec3(.1, .13, .27), night);
   }
 
-  for (float i = 0.; i < 4.; i++) leaf(color, p, i);
+  if (snow > .02) settle(color, p, kind);
+  if (fog > .02) mist(color, p, kind);
+  if (storm > .02) lightning(color, p, kind);
+  if (snow < .3) for (float i = 0.; i < 4.; i++) leaf(color, p, i);
+  if (rain > .02) downpour(color, screen, kind);
+  if (snow > .02) flakes(color, screen);
   return color;
 }`;

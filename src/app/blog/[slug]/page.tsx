@@ -1,13 +1,10 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { blogPosts } from '@/data/blog-posts';
-import { Badge } from '@/components/ui/badge';
 import { JumpChart } from '@/components/jump-chart';
-import { ArrowLeft, Calendar, Clock, Gamepad2 } from 'lucide-react';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
-import { BlogReadingProgress } from '@/components/blog-reading-progress';
+import { ArrowLeft, ArrowRight, Calendar, Clock, Gamepad2 } from 'lucide-react';
+import { Page } from '@/components/page';
+import { PageLink } from '@/components/page-link';
 import { CodeBlock } from '@/components/code-block';
 import Image from 'next/image';
 
@@ -36,13 +33,13 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       type: 'article',
       publishedTime: post.date,
       authors: ['Mert Ali Çelik'],
-      images: ['/og-image.jpg'],
+      images: [`/og/${slug}.jpg`],
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.description,
-      images: ['/og-image.jpg'],
+      images: [`/og/${slug}.jpg`],
     },
   };
 }
@@ -73,7 +70,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const nextPost = currentIndex > 0 ? sortedPosts[currentIndex - 1] : null;
 
   return (
-    <>
+    <Page>
       {/* Article JSON-LD */}
       <script
         type="application/ld+json"
@@ -98,13 +95,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           }),
         }}
       />
-      <BlogReadingProgress />
-      <Header />
-      <main className="min-h-screen bg-background">
+      <div className="reading-progress" aria-hidden="true" />
         <article className="story-page">
-          <Link href="/blog/" className="text-link">
+          <PageLink href="/blog/" className="text-link">
             <ArrowLeft size={18} /> All posts
-          </Link>
+          </PageLink>
           <header className="space-y-4 my-8">
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
@@ -125,13 +120,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
             <h1>{post.title}</h1>
             <p className="text-lg text-muted-foreground">{post.description}</p>
-            <div className="flex flex-wrap gap-2 pt-2">
+            <ul className="tags">
               {post.tags.map((tag) => (
-                <Badge key={tag} variant="secondary">
-                  {tag}
-                </Badge>
+                <li key={tag}>{tag}</li>
               ))}
-            </div>
+            </ul>
             {slug === 'how-king-jumps' && <div className="story-art" />}
           </header>
 
@@ -159,10 +152,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   return <JumpChart key={index} />;
                 case 'game-link':
                   return (
-                    <Link key={index} href="/#demos" className="action primary-action">
+                    <PageLink key={index} href="/#kings-run" className="action primary-action">
                       <Gamepad2 size={20} />
                       {section.content}
-                    </Link>
+                    </PageLink>
                   );
                 case 'heading':
                   return (
@@ -247,37 +240,23 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             })}
           </div>
 
-          {/* Footer nav */}
-          <div className="mt-16 pt-8 border-t">
-            <div className="flex justify-between items-start gap-4">
-              {prevPost ? (
-                <Link href={`/blog/${prevPost.slug}`} className="group flex-1 min-w-0">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wider">Previous</span>
-                  <p className="font-headline font-bold group-hover:text-primary transition-colors">
-                    {prevPost.title}
-                  </p>
-                </Link>
-              ) : (
-                <div className="flex-1" />
-              )}
-              {nextPost ? (
-                <Link href={`/blog/${nextPost.slug}`} className="group flex-1 min-w-0 text-right">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wider">Next</span>
-                  <p className="font-headline font-bold group-hover:text-primary transition-colors">
-                    {nextPost.title}
-                  </p>
-                </Link>
-              ) : (
-                <div className="flex-1" />
-              )}
-            </div>
-            <Link href="/blog/" className="text-link mt-8">
-              <ArrowLeft size={18} /> All posts
-            </Link>
-          </div>
+          <nav className="turn-page" aria-label="More posts">
+            {prevPost && (
+              <PageLink href={`/blog/${prevPost.slug}/`}>
+                <span>
+                  <ArrowLeft size={18} aria-hidden="true" /> {prevPost.title}
+                </span>
+              </PageLink>
+            )}
+            {nextPost && (
+              <PageLink href={`/blog/${nextPost.slug}/`}>
+                <span>
+                  {nextPost.title} <ArrowRight size={18} aria-hidden="true" />
+                </span>
+              </PageLink>
+            )}
+          </nav>
         </article>
-      </main>
-      <Footer />
-    </>
+    </Page>
   );
 }
