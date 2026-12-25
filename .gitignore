@@ -41,3 +41,6 @@ next-env.d.ts
 
 # OS
 Thumbs.db
+
+# Copied from node_modules by scripts/copy-vision.mjs
+public/vision/vision_wasm_internal.*

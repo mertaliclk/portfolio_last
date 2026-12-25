@@ -10,7 +10,6 @@ export function StagedGrid({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!canRender3d()) return;
     let left = false;
     let pictures: LivingPicture[] = [];
     const near = new IntersectionObserver(
@@ -25,7 +24,7 @@ export function StagedGrid({ children }: { children: React.ReactNode }) {
               canvases.map((canvas) =>
                 playPicture(canvas, {
                   size: [1024, 512],
-                  images: { drawings: '/art/projects.webp', parts: '/art/card-parts.webp' },
+                  images: { drawing: `/covers/${canvas.dataset.stage}.webp`, parts: '/art/card-parts.webp' },
                   paint: cardPaint[canvas.dataset.stage!],
                   follow: canvas.closest('a')!,
                   rush: 0.7,
@@ -43,7 +42,7 @@ export function StagedGrid({ children }: { children: React.ReactNode }) {
       },
       { rootMargin: '500px' },
     );
-    near.observe(grid.current!);
+    canRender3d().then((can) => can && !left && near.observe(grid.current!));
     return () => {
       left = true;
       near.disconnect();

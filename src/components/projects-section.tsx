@@ -1,27 +1,15 @@
-import Link from 'next/link';
+import { ViewTransition } from 'react';
+import Image from 'next/image';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { PageLink } from '@/components/page-link';
 import { PixelIcon } from '@/components/pixel-icons';
 import { StagedGrid } from '@/components/staged-grid';
 import { projects } from '@/data/projects';
 
 const selected = [
-  {
-    slug: 'drowsiness-detection',
-    title: 'Drowsiness Detection',
-    summary: 'A webcam app that tracks eye movements and alerts drivers when their eyes start to close.',
-  },
-  {
-    slug: 'tune-mosaic',
-    title: 'Tune-Mosaic',
-    summary:
-      'A listening dashboard that brings your favorite tracks from different streaming services together.',
-  },
-  {
-    slug: 'honeypot',
-    title: 'Travel Honeypot',
-    summary:
-      'A travel site built to study suspicious login attempts and bot activity in a controlled environment.',
-  },
+  { slug: 'drowsiness-detection', title: 'Drowsiness Detection' },
+  { slug: 'tune-mosaic', title: 'Tune-Mosaic' },
+  { slug: 'honeypot', title: 'Travel Honeypot' },
 ];
 
 export function ProjectsSection() {
@@ -32,31 +20,34 @@ export function ProjectsSection() {
           <PixelIcon name="folder" />
           Selected projects
         </h2>
-        <Link className="text-link" href="/projects/">
+        <PageLink className="text-link" href="/projects/">
           All projects <ArrowRight size={18} />
-        </Link>
+        </PageLink>
       </div>
       <StagedGrid>
-        {selected.map(({ slug, title, summary }) => {
+        {selected.map(({ slug, title }) => {
           const project = projects.find((item) => item.slug === slug)!;
           return (
-            <Link key={slug} className="project-tile" prefetch={false} href={'/projects/' + slug + '/'}>
-              <div className="project-art" aria-hidden="true">
-                <canvas data-stage={slug} />
-              </div>
+            <PageLink key={slug} className="project-tile" href={'/projects/' + slug + '/'}>
+              <ViewTransition name={'cover-' + slug} share="travel" default="none">
+                <div className="project-art" aria-hidden="true">
+                  <Image src={`/covers/${slug}.webp`} alt="" width={1024} height={512} />
+                  <canvas data-stage={slug} />
+                </div>
+              </ViewTransition>
               <div className="project-text">
                 <h3>
                   {title}
                   <ArrowUpRight size={23} />
                 </h3>
-                <p>{summary}</p>
+                <p>{project.summary}</p>
                 <ul className="tags">
                   {project.technologies.slice(0, 3).map((tech) => (
                     <li key={tech}>{tech}</li>
                   ))}
                 </ul>
               </div>
-            </Link>
+            </PageLink>
           );
         })}
       </StagedGrid>

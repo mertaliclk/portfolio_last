@@ -1,6 +1,6 @@
-/** The project drawings in motion. Each card is one 1024 × 512 panel of /art/projects.webp. */
-const panel = (row: number) => `
-vec3 art(vec2 p) { return pick(drawings, clamp(p, vec2(0.), size - 1.) + vec2(0., ${row * 512}.)).rgb; }
+/** The project drawings in motion, 1024 × 512 pixels each. */
+const tools = `
+vec3 art(vec2 p) { return pick(drawing, clamp(p, vec2(0.), size - 1.)).rgb; }
 float light(vec3 c) { return dot(c, vec3(.3, .5, .2)); }
 bool warm(vec3 c) { return c.r > .82 && c.g > .5 && c.b < c.r * .78; }
 // One in a few windows is dark at any moment.
@@ -15,7 +15,7 @@ void star(inout vec3 c, vec2 p, vec3 at) {
 }
 `;
 
-const drive = `${panel(0)}
+const drive = `${tools}
 // Paints a lane line whose dashes run towards the car.
 void lane(inout vec3 c, vec2 p, vec2 far, vec2 near, float wide) {
   float t = (p.y - far.y) / (near.y - far.y);
@@ -81,7 +81,7 @@ vec3 paint(vec2 screen) {
   return c;
 }`;
 
-const listen = `${panel(1)}
+const listen = `${tools}
 // A note leaves its place, dissolves near the ceiling and starts again.
 void note(inout vec3 c, vec2 p, vec4 box, float i) {
   if (inside(p, box)) c = mix(art(vec2(box.x - 2., p.y)), art(vec2(box.x + box.z + 1., p.y)), (p.x - box.x) / box.z);
@@ -138,7 +138,7 @@ vec3 paint(vec2 screen) {
   return c;
 }`;
 
-const lure = `${panel(2)}
+const lure = `${tools}
 vec2 path(float t, float side) {
   vec2 home = side < 0. ? vec2(226., 94.) : vec2(808., 114.);
   return home + vec2(sin(t * .9) * 74. + sin(t * 2.3) * 10., sin(t * 1.8) * 30. + sin(t * 3.1) * 7.);

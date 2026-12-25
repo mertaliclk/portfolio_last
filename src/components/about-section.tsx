@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { CareerPath } from '@/components/career-path';
 import { experienceData, educationData } from '@/data/experience';
 import { skillCategories } from '@/data/skills';
 import { PixelIcon } from '@/components/pixel-icons';
-import profile from '@/images/profile-copy.jpg';
-import basketball1 from '@/images/basketball1.jpg';
+import profile from '@/images/profile-copy.webp';
+import basketball1 from '@/images/basketball1.webp';
 import football1 from '@/images/football1.jpg';
-import football2 from '@/images/football2.jpg';
+import football2 from '@/images/football2.webp';
 
 const photos = [
   { image: profile, caption: 'Mert Ali Çelik', position: '50% 30%' },
@@ -47,8 +48,8 @@ function Album() {
 export function AboutSection() {
   const [education, setEducation] = useState(false);
   return (
-    <section id="about" className="wrap block-section" aria-labelledby="about-title">
-      <div className="section-heading">
+    <section id="about" className="block-section" aria-labelledby="about-title">
+      <div className="wrap section-heading">
         <h2 id="about-title">
           <PixelIcon name="badge" />
           About me
@@ -58,7 +59,7 @@ export function AboutSection() {
           Download CV
         </a>
       </div>
-      <div className="about-grid">
+      <div className="wrap about-grid">
         <div className="personal">
           <Album />
           <p>
@@ -102,7 +103,8 @@ export function AboutSection() {
           </ol>
         </div>
       </div>
-      <div id="skills" className="skills">
+      <CareerPath />
+      <div id="skills" className="wrap skills">
         <h3>My toolkit</h3>
         {skillCategories.map((group) => (
           <details key={group.title}>

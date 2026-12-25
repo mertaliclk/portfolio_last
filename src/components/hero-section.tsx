@@ -1,18 +1,14 @@
+import { preload } from 'react-dom';
 import { ArrowDown, ChevronRight, FileText } from 'lucide-react';
-import { BosphorusScene } from '@/components/bosphorus-scene';
+import { LivingScene } from '@/components/living-scene';
 import { RoleTicker } from '@/components/role-ticker';
 
 export function HeroSection() {
+  // The stylesheet would only ask for the drawing once everything else is known.
+  preload('/art/day.webp', { as: 'image', fetchPriority: 'high' });
   return (
     <section id="home" className="hero" aria-label="Introduction">
-      <div className="scene">
-        <BosphorusScene />
-        <div className="weather" aria-hidden="true">
-          {Array.from({ length: 8 }, (_, i) => (
-            <i key={i} />
-          ))}
-        </div>
-      </div>
+      <LivingScene />
       <div className="wrap intro">
         <p className="greeting">
           <span aria-hidden="true">👋</span> Hey, I’m

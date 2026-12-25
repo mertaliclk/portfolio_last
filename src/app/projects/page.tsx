@@ -1,27 +1,33 @@
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
+import type { Metadata } from 'next';
+import { Page } from '@/components/page';
 import { ProjectArchive } from '@/components/project-archive';
+import { projects } from '@/data/projects';
 
-export const metadata = {
-  title: 'Projects | Mert Ali Çelik',
-  description: 'Browse software, hardware, machine learning and security projects by Mert Ali Çelik.',
-  alternates: { canonical: 'https://mertaliclk.com.tr/projects/' },
+const title = 'Projects | Mert Ali Çelik';
+const description = 'Browse software, hardware, machine learning and security projects by Mert Ali Çelik.';
+const images = ['/og/projects.jpg'];
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: '/projects/' },
+  openGraph: { title, description, url: '/projects/', images },
+  twitter: { card: 'summary_large_image', title, description, images },
 };
 
 export default function ProjectsPage() {
+  // The case studies stay out of the script that filters the cards.
+  const cards = projects.map(({ slug, title, summary, category, technologies }) => ({
+    slug,
+    title,
+    summary,
+    category,
+    technologies,
+  }));
   return (
-    <>
-      <Header />
-      <main className="wrap block-section archive min-h-screen">
-        <Link href="/#projects" className="text-link">
-          <ArrowLeft size={18} /> Back home
-        </Link>
-        <h1>All projects</h1>
-        <ProjectArchive />
-      </main>
-      <Footer />
-    </>
+    <Page className="wrap block-section archive">
+      <h1>All projects</h1>
+      <ProjectArchive projects={cards} />
+    </Page>
   );
 }

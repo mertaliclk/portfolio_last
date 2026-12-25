@@ -19,15 +19,16 @@ function collect(folder) {
 
 collect(output);
 for (const route of ['/', '/projects', '/blog']) assert(pages.has(route), 'Missing ' + route);
-const targets = new Set(['/art/day.webp', '/art/night.webp', '/art/projects.webp', '/resume.pdf']);
+const targets = new Set(['/resume.pdf', '/sw.js', '/vision/vision_wasm_internal.wasm']);
+for (const { src } of JSON.parse(readFileSync('public/site.webmanifest', 'utf8')).icons) targets.add(src);
 // Scripts request drawings and 3D models at run time, so no page links to them.
-const sources = ['src/lib', 'src/components'].flatMap((folder) =>
+const sources = ['src/lib', 'src/components', 'src/data', 'src/app'].flatMap((folder) =>
   readdirSync(folder)
-    .filter((name) => /\.tsx?$/.test(name))
+    .filter((name) => /\.(tsx?|css)$/.test(name))
     .map((name) => readFileSync(join(folder, name), 'utf8')),
 );
 for (const source of sources) {
-  for (const [, path] of source.matchAll(/'(\/art\/[\w-]+\.webp)'/g)) targets.add(path);
+  for (const [, path] of source.matchAll(/'(\/(?:art|vision)\/[\w-]+\.\w+)'/g)) targets.add(path);
   for (const [, name] of source.matchAll(/load(?:Model|Gltf)\('([\w-]+)'/g)) {
     targets.add('/models/' + name + '.glb');
   }
@@ -36,6 +37,8 @@ assert([...targets].some((path) => path.endsWith('.glb')), 'No 3D models found i
 for (const [route, html] of pages) {
   const page = new URL(route === '/' ? '/' : route + '/', site);
   assert.match(html, /<h1[ >]/, 'Missing title on ' + route);
+  // Chats and social networks fetch these.
+  for (const [, path] of html.matchAll(/(?:og|twitter):image" content="https:\/\/mertaliclk\.com\.tr(\/[^"]+)"/g)) targets.add(path);
   for (const [, href] of html.matchAll(/<(?:a|img|link|script)\b[^>]*?\s(?:href|src)="([^"]+)"/g)) {
     const target = new URL(href, page);
     if (target.origin !== site.origin) continue;

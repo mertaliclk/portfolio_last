@@ -1,19 +1,17 @@
-import { projects } from '@/data/projects';
-import { notFound } from 'next/navigation';
-import Image from 'next/image';
-import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Github } from 'lucide-react';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import type { Metadata } from 'next';
+import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowRight, Camera, Github } from 'lucide-react';
+import { Cover } from '@/components/cover';
+import { DrowsinessTest } from '@/components/drowsiness-test';
+import { Page } from '@/components/page';
+import { PageLink } from '@/components/page-link';
+import { projects } from '@/data/projects';
 
 type Params = Promise<{ slug: string }>;
 
 export function generateStaticParams() {
-  return projects.map((project) => ({
-    slug: project.slug,
-  }));
+  return projects.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -21,159 +19,121 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const project = projects.find((p) => p.slug === slug);
   if (!project) return { title: 'Project Not Found' };
 
+  const title = `${project.title} | Mert Ali Çelik`;
+  const images = [`/og/${slug}.jpg`];
   return {
-    title: `${project.title} | Mert Ali Çelik`,
-    description: project.description,
-    alternates: {
-      canonical: `https://mertaliclk.com.tr/projects/${slug}/`,
-    },
-    openGraph: {
-      title: `${project.title} | Mert Ali Çelik`,
-      description: project.description,
-      type: 'article',
-      images: ['/og-image.jpg'],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${project.title} | Mert Ali Çelik`,
-      description: project.description,
-      images: ['/og-image.jpg'],
-    },
+    title,
+    description: project.summary,
+    alternates: { canonical: `/projects/${slug}/` },
+    openGraph: { title, description: project.summary, type: 'article', images },
+    twitter: { card: 'summary_large_image', title, description: project.summary, images },
   };
 }
 
 export default async function ProjectPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const index = projects.findIndex((p) => p.slug === slug);
+  const project = projects[index];
+  if (!project) notFound();
 
-  if (!project) {
-    notFound();
-  }
-
-  const hasDetails = project.longDescription || project.problem || project.approach;
-
-  const currentIndex = projects.findIndex((p) => p.slug === slug);
-  const prevProject = currentIndex > 0 ? projects[currentIndex - 1] : null;
-  const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null;
+  const story = [
+    ['The problem', project.problem],
+    ['Approach', project.approach],
+    ['Challenges', project.challenges],
+    ['Results', project.results],
+  ] as const;
+  const previous = projects.at(index - 1)!;
+  const next = projects[(index + 1) % projects.length];
 
   return (
-    <>
-      <Header />
-      <div className="min-h-screen bg-background">
-        <main className="wrap block-section max-w-4xl project-page">
-          <Link href="/projects/" className="text-link">
-            <ArrowLeft size={18} />
-            All projects
-          </Link>
-          <div className="mt-7 mb-8">
-            <Badge variant="secondary" className="mb-4">
-              {project.category}
-            </Badge>
-            <h1 className="font-headline text-4xl md:text-6xl font-extrabold tracking-tight mb-4">
-              {project.title}
-            </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              {project.longDescription || project.description}
-            </p>
+    <Page className="project-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': project.showGithubLink ? 'SoftwareSourceCode' : 'CreativeWork',
+            name: project.title,
+            description: project.description,
+            url: `https://mertaliclk.com.tr/projects/${slug}/`,
+            image: `https://mertaliclk.com.tr/og/${slug}.jpg`,
+            keywords: project.technologies.join(', '),
+            author: { '@type': 'Person', name: 'Mert Ali Çelik', url: 'https://mertaliclk.com.tr' },
+            ...(project.showGithubLink && { codeRepository: project.githubUrl }),
+          }),
+        }}
+      />
+      <Cover slug={slug} first />
+      <div className="wrap project-grid">
+        <header className="project-title">
+          <h1>{project.title}</h1>
+          <p>{project.longDescription || project.description}</p>
+          <div className="project-actions">
             {project.showGithubLink && project.githubUrl && (
-              <a
-                className="action primary-action mt-6"
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a className="action primary-action" href={project.githubUrl} target="_blank" rel="noopener noreferrer">
                 <Github size={19} />
                 View on GitHub
               </a>
             )}
+            {slug === 'drowsiness-detection' && (
+              <a className="action" href="#try">
+                <Camera size={19} />
+                Try it here
+              </a>
+            )}
           </div>
-          <div className="project-shot">
-            <Image
-              src={project.image}
-              alt={project.title}
-              className="w-full max-h-[480px] h-auto object-contain"
-              priority
-            />
-          </div>
-
-          {/* Tech Stack */}
-          <div className="mb-12" style={{ animation: 'page-enter 0.5s ease-out 0.2s both' }}>
-            <h2 className="font-headline text-xl font-bold mb-4">Tech Stack</h2>
-            <div className="flex flex-wrap gap-2">
-              {project.technologies.map((tech) => (
-                <Badge key={tech} variant="secondary" className="text-sm py-1.5 px-3">
-                  {tech}
-                </Badge>
-              ))}
-            </div>
-          </div>
-
-          {/* Case Study Content */}
-          {hasDetails && (
-            <div className="space-y-10" style={{ animation: 'page-enter 0.5s ease-out 0.3s both' }}>
-              {project.problem && (
-                <section>
-                  <h2 className="font-headline text-2xl font-bold mb-3 text-primary">The Problem</h2>
-                  <p className="text-muted-foreground text-lg leading-relaxed">{project.problem}</p>
+        </header>
+        <aside className="project-facts">
+          <h2>Category</h2>
+          <p>{project.category}</p>
+          <h2>Built with</h2>
+          <ul className="tags">
+            {project.technologies.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+          <PageLink href="/projects/" className="text-link">
+            <ArrowLeft size={18} /> All projects
+          </PageLink>
+        </aside>
+        {slug === 'drowsiness-detection' && <DrowsinessTest />}
+        <div className="story-body project-story">
+          <figure className="project-shot">
+            <Image src={project.image} alt={`Screenshot of ${project.title}`} />
+          </figure>
+          {story.map(
+            ([heading, text]) =>
+              text && (
+                <section key={heading}>
+                  <h2>{heading}</h2>
+                  {typeof text === 'string' ? (
+                    <p>{text}</p>
+                  ) : (
+                    <ul>
+                      {text.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
-              )}
-
-              {project.approach && (
-                <section>
-                  <h2 className="font-headline text-2xl font-bold mb-3 text-primary">Approach</h2>
-                  <p className="text-muted-foreground text-lg leading-relaxed">{project.approach}</p>
-                </section>
-              )}
-
-              {project.challenges && project.challenges.length > 0 && (
-                <section>
-                  <h2 className="font-headline text-2xl font-bold mb-3 text-primary">Key Challenges</h2>
-                  <ul className="space-y-3">
-                    {project.challenges.map((challenge, i) => (
-                      <li key={i} className="flex items-start gap-3 text-muted-foreground text-lg">
-                        <span className="inline-block w-2 h-2 rounded-full bg-primary mt-2.5 shrink-0" />
-                        {challenge}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {project.results && (
-                <section>
-                  <h2 className="font-headline text-2xl font-bold mb-3 text-primary">Results</h2>
-                  <p className="text-muted-foreground text-lg leading-relaxed">{project.results}</p>
-                </section>
-              )}
-            </div>
+              ),
           )}
-
-          {/* Prev / Next */}
-          <div className="flex justify-between items-start gap-4 mt-8 pt-8 border-t">
-            {prevProject ? (
-              <Link href={`/projects/${prevProject.slug}`} className="group flex-1 min-w-0">
-                <span className="text-xs text-muted-foreground uppercase tracking-wider">Previous</span>
-                <p className="font-headline font-bold group-hover:text-primary transition-colors truncate">
-                  {prevProject.title}
-                </p>
-              </Link>
-            ) : (
-              <div className="flex-1" />
-            )}
-            {nextProject ? (
-              <Link href={`/projects/${nextProject.slug}`} className="group flex-1 min-w-0 text-right">
-                <span className="text-xs text-muted-foreground uppercase tracking-wider">Next</span>
-                <p className="font-headline font-bold group-hover:text-primary transition-colors truncate">
-                  {nextProject.title}
-                </p>
-              </Link>
-            ) : (
-              <div className="flex-1" />
-            )}
-          </div>
-        </main>
+        </div>
       </div>
-      <Footer />
-    </>
+      <nav className="wrap turn-page" aria-label="More projects">
+        <PageLink href={`/projects/${previous.slug}/`}>
+          <Cover slug={previous.slug} />
+          <span>
+            <ArrowLeft size={18} aria-hidden="true" /> {previous.title}
+          </span>
+        </PageLink>
+        <PageLink href={`/projects/${next.slug}/`}>
+          <Cover slug={next.slug} />
+          <span>
+            {next.title} <ArrowRight size={18} aria-hidden="true" />
+          </span>
+        </PageLink>
+      </nav>
+    </Page>
   );
 }

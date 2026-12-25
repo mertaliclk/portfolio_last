@@ -288,7 +288,6 @@ export function Game2048() {
   useEffect(() => {
     if (!aiRunning || gameOver) {
       if (aiRef.current) clearInterval(aiRef.current);
-      if (gameOver) setAiRunning(false);
       return;
     }
 

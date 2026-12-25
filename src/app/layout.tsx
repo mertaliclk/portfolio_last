@@ -1,13 +1,19 @@
 import '@/lib/server-storage-fix';
-import type {Metadata} from 'next';
-import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/pixelify-sans';
+import type { Metadata } from 'next';
+import { Bricolage_Grotesque, DM_Sans, Pixelify_Sans } from 'next/font/google';
 import './globals.css';
 import './responsive.css';
+import { AppShell } from '@/components/app-shell';
+import { Footer } from '@/components/footer';
+import { Header } from '@/components/header';
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from '@/components/theme-provider';
 import Script from 'next/script';
+
+const bodyFont = DM_Sans({ subsets: ['latin'], variable: '--dm-sans' });
+const titleFont = Bricolage_Grotesque({ subsets: ['latin'], variable: '--bricolage' });
+// Only labels and games use it, so it can wait.
+const pixelFont = Pixelify_Sans({ subsets: ['latin'], variable: '--pixelify', preload: false });
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || '';
 
@@ -40,7 +46,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/og-image.jpg',
+        url: '/og/home.jpg',
         width: 1200,
         height: 630,
         alt: 'Mert Ali Çelik – AI Developer Portfolio',
@@ -51,7 +57,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Mert Ali Çelik | AI Developer',
     description: 'AI Developer building intelligent systems at the intersection of machine learning, security, and full-stack development.',
-    images: ['/og-image.jpg'],
+    images: ['/og/home.jpg'],
   },
   alternates: {
     canonical: '/',
@@ -71,7 +77,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-opening=""
+      data-scroll-behavior="smooth"
+      className={[bodyFont, titleFont, pixelFont].map((font) => font.variable).join(' ')}
+      suppressHydrationWarning
+    >
       <body className="font-body antialiased bg-background">
           {/* JSON-LD Structured Data */}
           <script
@@ -110,14 +122,20 @@ export default function RootLayout({
           {/* Google Analytics */}
           {GA_ID && (
             <>
-              <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+              <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="lazyOnload" />
               <Script id="gtag-init" strategy="afterInteractive">
                 {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
               </Script>
             </>
           )}
           <ThemeProvider>
+            <a className="skip-link" href="#main-content">
+              Skip to content
+            </a>
+            <Header />
             {children}
+            <Footer />
+            <AppShell />
             <Toaster />
           </ThemeProvider>
       </body>

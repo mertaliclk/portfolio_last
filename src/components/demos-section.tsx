@@ -1,16 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { PixelIcon } from '@/components/pixel-icons';
 import { KingsRun } from '@/components/kings-run';
+import { demos } from '@/data/demos';
 
 import {
   Route,
@@ -24,6 +24,7 @@ import {
   Grid3X3,
   Layers,
   Play,
+  type LucideIcon,
 } from 'lucide-react';
 
 const DemoLoader = () => (
@@ -74,97 +75,36 @@ const TicTacToe = dynamic(() => import('@/components/tic-tac-toe').then((m) => m
   ssr: false,
 });
 
-const DEMOS = [
-  {
-    id: 'pathfinding',
-    category: 'Algorithms',
-    title: 'Pathfinding Visualizer',
-    description:
-      'Draw walls or generate mazes, then compare BFS, DFS, Dijkstra, and A* pathfinding algorithms.',
-    icon: Route,
-    component: PathfindingVisualizer,
-  },
-  {
-    id: 'sorting',
-    category: 'Algorithms',
-    title: 'Sorting Visualizer',
-    description:
-      'Compare 5 sorting algorithms (Bubble, Selection, Insertion, Quick, Merge) with adjustable speed control.',
-    icon: ArrowDownAZ,
-    component: SortingVisualizer,
-  },
-  {
-    id: 'kmeans',
-    category: 'AI & tools',
-    title: 'K-Means Clustering',
-    description: 'Click to place data points, choose k, and watch centroids converge in real time.',
-    icon: Brain,
-    component: KMeansVisualizer,
-  },
-  {
-    id: 'complexity',
-    category: 'Algorithms',
-    title: 'Big-O Explorer',
-    description: 'Compare Big-O growth curves (O(1) to O(2ⁿ)) interactively as input size changes.',
-    icon: BarChart3,
-    component: ComplexityExplorer,
-  },
-  {
-    id: 'security',
-    category: 'AI & tools',
-    title: 'Security Playground',
-    description: 'Analyze password strength, explore hashing, or encrypt text with the Caesar cipher.',
-    icon: Shield,
-    component: SecurityPlayground,
-  },
-  {
-    id: 'neural',
-    category: 'AI & tools',
-    title: 'Neural Perceptron',
-    description:
-      'Explore a single neuron with switchable activation functions (Sigmoid, ReLU, Tanh, Step) and live graph.',
-    icon: Network,
-    component: NeuralNetworkDemo,
-  },
-  {
-    id: 'memory',
-    category: 'Games',
-    title: 'Memory Card Game',
-    description: 'Flip cards to find matching pairs. Test your memory across three difficulty levels.',
-    icon: Layers,
-    component: MemoryCardGame,
-  },
-  {
-    id: 'bst',
-    category: 'Algorithms',
-    title: 'Binary Search Tree',
-    description:
-      'Insert, delete, and search nodes. Animate in-order, pre-order, post-order, and level-order traversals.',
-    icon: GitBranch,
-    component: BSTVisualizer,
-  },
-  {
-    id: 'game2048',
-    category: 'Games',
-    title: '2048 Puzzle',
-    description: 'Slide tiles to merge numbers. Play yourself or let the AI auto-solve.',
-    icon: Gamepad2,
-    component: Game2048,
-  },
-  {
-    id: 'tictactoe',
-    category: 'Games',
-    title: 'Tic-Tac-Toe vs AI',
-    description: 'Choose the difficulty and try to get three in a row before the computer does.',
-    icon: Grid3X3,
-    component: TicTacToe,
-  },
-];
+const looks: Record<(typeof demos)[number]['id'], { icon: LucideIcon; demo: React.ReactNode }> = {
+  pathfinding: { icon: Route, demo: <PathfindingVisualizer /> },
+  sorting: { icon: ArrowDownAZ, demo: <SortingVisualizer /> },
+  kmeans: { icon: Brain, demo: <KMeansVisualizer /> },
+  complexity: { icon: BarChart3, demo: <ComplexityExplorer /> },
+  security: { icon: Shield, demo: <SecurityPlayground /> },
+  neural: { icon: Network, demo: <NeuralNetworkDemo /> },
+  memory: { icon: Layers, demo: <MemoryCardGame /> },
+  bst: { icon: GitBranch, demo: <BSTVisualizer /> },
+  game2048: { icon: Gamepad2, demo: <Game2048 /> },
+  tictactoe: { icon: Grid3X3, demo: <TicTacToe /> },
+};
 
 const categories = ['Algorithms', 'AI & tools', 'Games'];
 
+function watchHash(tell: () => void) {
+  window.addEventListener('hashchange', tell);
+  return () => window.removeEventListener('hashchange', tell);
+}
+
+function close() {
+  history.replaceState(null, '', '#demos');
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
 export function DemosSection() {
-  const [category, setCategory] = useState(categories[0]);
+  const [category, setCategory] = useState<string>(categories[0]);
+  // The address decides which demo is open, so a demo can be shared and the back button closes it.
+  const hash = useSyncExternalStore(watchHash, () => location.hash, () => '');
+  const demo = demos.find(({ id }) => hash === '#demo-' + id);
   return (
     <section className="playground" id="demos" aria-labelledby="play-title">
       <div className="wrap block-section">
@@ -184,27 +124,28 @@ export function DemosSection() {
                 </button>
               ))}
             </div>
-            {DEMOS.filter((demo) => demo.category === category).map((demo) => (
-              <Dialog key={demo.id}>
-                <DialogTrigger className="launch-demo">
-                  <demo.icon size={20} />
-                  {demo.title}
+            {demos.map(({ id, title, category: shelf }) => {
+              const { icon: Icon } = looks[id];
+              return (
+                <a key={id} id={'demo-' + id} hidden={shelf !== category} className="launch-demo" href={'#demo-' + id}>
+                  <Icon size={20} />
+                  {title}
                   <Play className="ml-auto" size={16} />
-                </DialogTrigger>
-                <DialogContent className="demo-dialog w-[95vw] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-xl p-4 sm:p-7">
-                  <DialogTitle className="font-headline text-2xl font-bold pr-8">
-                    {demo.title}
-                  </DialogTitle>
-                  <DialogDescription className="pr-4">{demo.description}</DialogDescription>
-                  <div className="min-w-0">
-                    <demo.component />
-                  </div>
-                </DialogContent>
-              </Dialog>
-            ))}
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>
+      <Dialog open={!!demo} onOpenChange={(open) => open || close()}>
+        {demo && (
+          <DialogContent className="demo-dialog w-[95vw] max-w-3xl max-h-[90dvh] overflow-y-auto rounded-xl p-4 sm:p-7">
+            <DialogTitle className="font-headline text-2xl font-bold pr-8">{demo.title}</DialogTitle>
+            <DialogDescription className="pr-4">{demo.description}</DialogDescription>
+            <div className="min-w-0">{looks[demo.id].demo}</div>
+          </DialogContent>
+        )}
+      </Dialog>
     </section>
   );
 }

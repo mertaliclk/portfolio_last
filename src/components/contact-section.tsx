@@ -1,58 +1,65 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Copy, Send, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { socialLinks } from '@/data/social-links';
+import { email, socialLinks } from '@/data/social-links';
 import { PixelIcon } from '@/components/pixel-icons';
 
-const contactSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Please enter a valid email address'),
-  subject: z.string().min(3, 'Subject must be at least 3 characters'),
-  message: z.string().min(10, 'Message must be at least 10 characters'),
-});
+const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '';
 
-type ContactFormValues = z.infer<typeof contactSchema>;
+const fields = [
+  {
+    name: 'name',
+    label: 'Name',
+    problem: 'Name must be at least 2 characters',
+    input: { placeholder: 'Your name', minLength: 2, autoComplete: 'name' },
+  },
+  {
+    name: 'email',
+    label: 'Email',
+    problem: 'Please enter a valid email address',
+    input: { type: 'email', placeholder: 'you@example.com', pattern: '[^@\\s]+@[^@\\s]+\\.[^@\\s]+', autoComplete: 'email' },
+  },
+  {
+    name: 'subject',
+    label: 'Subject',
+    problem: 'Subject must be at least 3 characters',
+    input: { placeholder: "What's this about?", minLength: 3 },
+  },
+  {
+    name: 'message',
+    label: 'Message',
+    problem: 'Message must be at least 10 characters',
+    input: { placeholder: 'Tell me about your project or idea...', minLength: 10 },
+  },
+] as const;
 
 export function ContactSection() {
-  const email = 'mertali@alumni.sabanciuniv.edu';
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '';
+  const [invalid, setInvalid] = useState<string[]>([]);
 
-  const form = useForm<ContactFormValues>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      subject: '',
-      message: '',
-    },
-  });
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const wrong = [...form.querySelectorAll<HTMLInputElement>('[name]')].filter((field) => !field.validity.valid);
+    setInvalid(wrong.map((field) => field.name));
+    if (wrong.length) return wrong[0].focus();
 
-  const onSubmit = async (data: ContactFormValues) => {
+    const data = Object.fromEntries(new FormData(form)) as Record<(typeof fields)[number]['name'], string>;
     setIsSubmitting(true);
     try {
       if (WEB3FORMS_KEY) {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            name: data.name,
-            email: data.email,
-            subject: data.subject,
-            message: data.message,
-          }),
+          body: JSON.stringify({ access_key: WEB3FORMS_KEY, ...data }),
         });
         const result = await res.json();
         if (result.success) {
@@ -151,85 +158,56 @@ export function ContactSection() {
           </div>
         </div>
         <div>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Your name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+          <form
+            noValidate
+            onSubmit={onSubmit}
+            // A corrected field loses its message right away.
+            onInput={(event) => {
+              const { name, validity } = event.target as HTMLInputElement;
+              if (validity.valid) setInvalid((names) => (names.includes(name) ? names.filter((item) => item !== name) : names));
+            }}
+            className="grid gap-4 sm:grid-cols-2"
+          >
+            {fields.map(({ name, label, problem, input }) => {
+              const wrong = invalid.includes(name);
+              const props = {
+                ...input,
+                id: 'contact-' + name,
+                name,
+                required: true,
+                'aria-invalid': wrong,
+                'aria-describedby': wrong ? 'contact-' + name + '-problem' : undefined,
+              };
+              return (
+                <div key={name} className={'space-y-2' + (name === 'subject' || name === 'message' ? ' sm:col-span-2' : '')}>
+                  <Label htmlFor={props.id}>{label}</Label>
+                  {name === 'message' ? <Textarea {...props} className="min-h-[120px] resize-y" /> : <Input {...props} />}
+                  {wrong && (
+                    <p id={'contact-' + name + '-problem'} className="field-problem">
+                      {problem}
+                    </p>
                   )}
-                />
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input placeholder="you@example.com" type="email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <FormField
-                control={form.control}
-                name="subject"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Subject</FormLabel>
-                    <FormControl>
-                      <Input placeholder="What's this about?" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="message"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Message</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Tell me about your project or idea..."
-                        className="min-h-[120px] resize-y"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button
-                type="submit"
-                className="w-full btn-interaction"
-                disabled={isSubmitting || submitted}
-              >
-                {submitted ? (
-                  <>✓ Message Sent</>
-                ) : isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send className="mr-2 h-4 w-4" /> {WEB3FORMS_KEY ? 'Send message' : 'Open email app'}
-                  </>
-                )}
-              </Button>
-            </form>
-          </Form>
+                </div>
+              );
+            })}
+            <Button
+              type="submit"
+              className="w-full btn-interaction sm:col-span-2"
+              disabled={isSubmitting || submitted}
+            >
+              {submitted ? (
+                <>✓ Message Sent</>
+              ) : isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Sending...
+                </>
+              ) : (
+                <>
+                  <Send className="mr-2 h-4 w-4" /> {WEB3FORMS_KEY ? 'Send message' : 'Open email app'}
+                </>
+              )}
+            </Button>
+          </form>
         </div>
       </div>
     </section>

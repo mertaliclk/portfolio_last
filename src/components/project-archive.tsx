@@ -1,71 +1,92 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
+import { startTransition, useState, ViewTransition } from 'react';
 import { ArrowUpRight, Search } from 'lucide-react';
-import { projects, projectCategories } from '@/data/projects';
+import { Cover } from '@/components/cover';
+import { PageLink } from '@/components/page-link';
+import { projectCategories, type Project } from '@/data/projects';
+import { search } from '@/lib/search';
 
-export function ProjectArchive() {
-  const [category, setCategory] = useState(projectCategories[0]);
+type Card = Pick<Project, 'slug' | 'title' | 'summary' | 'category' | 'technologies'>;
+
+export function ProjectArchive({ projects }: { projects: Card[] }) {
+  const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
-  const matches = projects.filter(
-    (project) =>
-      (category === projectCategories[0] || category === project.category) &&
-      [project.title, project.description, project.category, ...project.technologies]
-        .join(' ')
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+  const matches = search(
+    projects
+      .filter((project) => !category || project.category === category)
+      .map((project) => ({
+        ...project,
+        words: [project.category, ...project.technologies, project.summary].join(' '),
+      })),
+    query,
   );
+  // The remaining cards glide to their new places.
+  const pick = (name: string) => startTransition(() => setCategory(name));
 
   return (
     <>
       <div className="filters">
         <label>
-          <Search size={19} />
+          <Search size={19} aria-hidden="true" />
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(event) => setQuery(event.target.value)}
             aria-label="Search projects"
             placeholder="Search projects or technologies"
           />
         </label>
-        <select
-          aria-label="Filter by category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          {projectCategories.map((name) => (
-            <option key={name}>{name}</option>
+        <div className="chips" role="group" aria-label="Filter by category">
+          {['', ...projectCategories].map((name) => (
+            <button key={name} type="button" aria-pressed={category === name} onClick={() => pick(name)}>
+              {name || 'Everything'}
+              <span>{name ? projects.filter((project) => project.category === name).length : projects.length}</span>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
-      <p className="my-6 text-muted-foreground" role="status">
+      <p className="sr-only" role="status">
         {matches.length} of {projects.length} projects
       </p>
-      {matches.length === 0 && (
-        <button
-          className="action"
-          onClick={() => {
-            setCategory(projectCategories[0]);
-            setQuery('');
-          }}
-        >
-          Clear filters
-        </button>
+      {!matches.length && (
+        <div className="no-match">
+          <p>No project matches “{query.trim()}”.</p>
+          <button
+            className="action small-action"
+            type="button"
+            onClick={() => {
+              setQuery('');
+              pick('');
+            }}
+          >
+            Show all projects
+          </button>
+        </div>
       )}
-      {matches.map((project) => (
-        <Link
-          key={project.slug}
-          prefetch={false}
-          className="archive-row"
-          href={'/projects/' + project.slug + '/'}
-        >
-          <h2>{project.title}</h2>
-          <p>{project.technologies.slice(0, 3).join(' · ')}</p>
-          <ArrowUpRight />
-        </Link>
-      ))}
+      <ul className="cover-grid">
+        {matches.map(({ slug, title, summary, technologies }, index) => (
+          <ViewTransition key={slug}>
+            <li>
+              <PageLink className="project-tile" href={`/projects/${slug}/`}>
+                <Cover slug={slug} first={index < 3} />
+                <div className="project-text">
+                  <h2>
+                    {title}
+                    <ArrowUpRight size={21} aria-hidden="true" />
+                  </h2>
+                  <p>{summary}</p>
+                  <ul className="tags">
+                    {technologies.slice(0, 3).map((name) => (
+                      <li key={name}>{name}</li>
+                    ))}
+                  </ul>
+                </div>
+              </PageLink>
+            </li>
+          </ViewTransition>
+        ))}
+      </ul>
     </>
   );
 }
